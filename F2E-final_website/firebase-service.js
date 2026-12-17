@@ -128,6 +128,7 @@ export async function createJournal(title, content, imageFile) {
     coverUrl,
     authorId,
     authorEmail,
+    isPublic: true,
     createdAt: serverTimestamp(),
   });
 
@@ -143,9 +144,18 @@ export async function addJournal(payload) {
     authorUid: payload.authorUid || (fbUser ? fbUser.uid : null),
     authorId: payload.authorId || (fbUser ? fbUser.uid : (legacyUser || "guest")),
     authorEmail: payload.authorEmail || (fbUser ? fbUser.email : (legacyUser || "匿名旅人")),
+    isPublic: payload.isPublic !== undefined ? Boolean(payload.isPublic) : true,
     createdAt: serverTimestamp()
   });
   return docRef.id;
+}
+
+// 更新單筆日誌的「公開 / 私人」狀態（手機、電腦即時同步）
+export async function updateJournalVisibility(journalId, isPublic) {
+  if (!journalId) return;
+  await updateDoc(doc(db, "journals", journalId), {
+    isPublic: Boolean(isPublic)
+  });
 }
 
 // 刪除單筆日誌
@@ -267,6 +277,7 @@ window.FirebaseBridge = {
   onAuthChange,
   createJournal,
   addJournal,
+  updateJournalVisibility,
   deleteJournal,
   listenJournals,
   syncCartToCloud,

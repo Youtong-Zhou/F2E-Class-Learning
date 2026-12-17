@@ -553,11 +553,12 @@
 
     <script src="auth.js"></script>
 
-    <!-- ✅ 已整合：連接 Firebase Firestore 與 Cloudinary 後端服務 -->
+    <!-- ✅ 已整合：連接 Firebase Firestore 與 Cloudinary 後端服務（含公開／私人即時同步） -->
     <script type="module">
         import {
             listenJournals,
             addJournal,
+            updateJournalVisibility,
             deleteJournal as deleteCloudJournal,
             uploadImageToCloudinary,
             onAuthChange
@@ -585,6 +586,7 @@
 
         window.__cloudGetJournals = () => cloudJournals;
         window.__cloudAddJournal = (payload) => addJournal(payload);
+        window.__cloudUpdateVisibility = (id, isPublic) => updateJournalVisibility(id, isPublic);
         window.__cloudDeleteJournal = (id) => deleteCloudJournal(id);
         window.__cloudUploadImage = (file) => uploadImageToCloudinary(file);
         window.__getCurrentFirebaseUser = () => currentFirebaseUser;
@@ -1439,13 +1441,25 @@
             alert(isPublic ? '手札已裝訂完成並公開同步至 Firebase 雲端！' : '手札已儲存至你的私人書房（雲端同步）！');
         }
 
-        function toggleJournalVisibility(journalId) {
+        // ✅ 已整合：切換「公開 / 私人」時即時同步至 Firebase Firestore
+        async function toggleJournalVisibility(journalId) {
             const allJournals = getAllJournals();
             const idx = allJournals.findIndex(j => j.id === journalId);
             if (idx === -1) return;
-            allJournals[idx].isPublic = !allJournals[idx].isPublic;
+
+            const newVisibility = !(allJournals[idx].isPublic !== false);
+            allJournals[idx].isPublic = newVisibility;
             saveAllJournals(allJournals);
             renderMyJournalsPage();
+
+            if (typeof window.__cloudUpdateVisibility === 'function') {
+                try {
+                    await window.__cloudUpdateVisibility(journalId, newVisibility);
+                } catch (err) {
+                    console.error('雲端切換公開／私人狀態失敗:', err);
+                    alert('雲端同步狀態失敗，請確認網路連線或稍後再試。');
+                }
+            }
         }
 
         // ✅ 已整合：同時從 Firebase Firestore 刪除
