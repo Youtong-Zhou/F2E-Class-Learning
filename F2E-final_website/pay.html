@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+
+<head>
+    <script type="module" src="./firebase-service.js"></script>
+    <script src="i18n.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderlust Travel - 行程安全結帳</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter, Noto Sans TC, Noto Serif TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coral: { 50: '#F7ECEB', 100: '#E8CECD', 300: '#E2A99B', 600: '#9A4141', 700: '#7D3333' },
+                        teal: { 50: '#F3F7F8', 100: '#D8E4E7', 200: '#C2DCDE', 600: '#436B75', 700: '#2C4A52' },
+                        dark: '#2B2B2B',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                        serif: ['Noto Serif TC', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-[#FAF6EE] text-[#2B2B2B] flex flex-col min-h-screen">
+
+    <!-- HEADER (由 auth.js 動態渲染) -->
+    <div id="header-container"></div>
+
+    <!-- MAIN CONTENT（升級為 95% / Max 1800px 滿版視野） -->
+    <main class="w-full max-w-[95%] xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8 flex-grow">
+        
+        <!-- 頁面頂部返回與標題 -->
+        <div class="flex items-center justify-between border-b-2 border-dashed border-stone-300 pb-5">
+            <div class="flex items-center gap-4">
+                <a href="cart.html" class="w-10 h-10 bg-white border border-stone-300 flex items-center justify-center text-stone-600 hover:bg-[#9A4141] hover:text-white transition shadow-2xs rounded-lg">
+                    <i class="fa-solid fa-arrow-left text-base"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold font-serif text-[#2B2B2B]" style="font-family: 'Noto Serif TC', serif;">
+                        行程專頁安全結帳
+                    </h1>
+                    <p class="text-xs text-stone-500 font-mono mt-1">CHECKOUT & FINAL CONFIRMATION</p>
+                </div>
+            </div>
+            <span class="text-xs font-mono font-semibold text-[#436B75] bg-teal-50 border border-teal-200 px-4 py-2 shadow-2xs flex items-center gap-2 rounded-md">
+                <i class="fa-solid fa-lock text-xs"></i> 256-bit SSL 加密安全傳輸
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- 左側：行程核對與付款設定 (佔 8 欄，寬敞舒適) -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <!-- 1. 待結帳行程卡片 (純白底色 + 寬版展開) -->
+                <div class="bg-white border-2 border-stone-300 shadow-md relative overflow-hidden rounded-xl">
+                    <div class="bg-white p-6 sm:p-8 border-b border-dashed border-stone-300 space-y-6">
+                        <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                            <div class="flex items-center gap-2 text-xs sm:text-sm font-mono font-bold text-[#9A4141]">
+                                <i class="fa-solid fa-plane-up"></i>
+                                <span>WANDERLUST BOARDING PASS CONFIRMATION</span>
+                            </div>
+                            <span id="pay-item-orderid" class="text-xs sm:text-sm font-mono text-stone-400 font-semibold">REF: WL-2026-8888</span>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
+                            <div class="w-full sm:w-48 h-36 bg-stone-100 flex-shrink-0 relative overflow-hidden border border-stone-300 rounded-lg">
+                                <img id="pay-item-img" src="" class="w-full h-full object-cover" alt="Tour Cover">
+                                <span id="pay-item-tag" class="absolute top-2 left-2 bg-[#9A4141] text-white text-xs font-mono font-bold px-2.5 py-0.5 shadow-2xs">#已選預訂</span>
+                            </div>
+                            <div class="space-y-3 flex-1 w-full">
+                                <h3 id="pay-item-title" class="text-lg sm:text-xl font-serif font-bold text-[#2B2B2B] leading-snug" style="font-family: 'Noto Serif TC', serif;">
+                                    行程名稱載入中...
+                                </h3>
+                                <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm font-mono text-stone-600 bg-stone-50 p-3.5 border border-stone-200 rounded-md shadow-2xs">
+                                    <div>
+                                        <span class="text-stone-400 block text-[10px] uppercase">BOOKING DATE</span>
+                                        <span id="pay-item-date" class="font-bold text-stone-800">2026/12/20</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-stone-400 block text-[10px] uppercase">STATUS</span>
+                                        <span class="font-bold text-[#436B75]">PENDING PAYMENT</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 💡 客製細項展開區塊 -->
+                        <div id="pay-custom-details" class="hidden"></div>
+                    </div>
+                    
+                    <!-- 裝飾條碼區 -->
+                    <div class="bg-[#9A4141] p-3.5 px-6 flex items-center justify-between font-mono text-xs text-white">
+                        <div class="flex items-center gap-1 opacity-90">
+                            <span class="w-1.5 h-5 bg-white inline-block"></span>
+                            <span class="w-0.5 h-5 bg-white inline-block"></span>
+                            <span class="w-2.5 h-5 bg-white inline-block"></span>
+                            <span class="w-1 h-5 bg-white inline-block"></span>
+                            <span class="w-0.5 h-5 bg-white inline-block"></span>
+                            <span class="w-3 h-5 bg-white inline-block"></span>
+                            <span class="w-1 h-5 bg-white inline-block"></span>
+                        </div>
+                        <span class="font-bold tracking-wider">OFFICIAL TRAVEL TICKET</span>
+                    </div>
+                </div>
+
+                <!-- 2. 折價券使用區塊 -->
+                <div class="bg-white border-2 border-stone-300 p-6 sm:p-8 shadow-md rounded-xl space-y-4 font-mono">
+                    <h3 class="text-base font-bold text-[#2B2B2B] flex items-center gap-2 border-b border-dashed border-stone-300 pb-3 font-serif" style="font-family: 'Noto Serif TC', serif;">
+                        <i class="fa-solid fa-ticket text-[#436B75]"></i> 使用折價券 / 優惠代碼 (DISCOUNT VOUCHER)
+                    </h3>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-stone-700">選擇已領取的優惠券</label>
+                        <select id="claimed-coupon-select" onchange="applySelectCoupon()" class="w-full p-3 bg-white border border-stone-300 text-xs sm:text-sm text-stone-700 focus:outline-none focus:ring-1 focus:ring-[#9A4141] rounded-md">
+                            <option value="">-- 請選擇已領取優惠券 --</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-3 my-3">
+                        <div class="h-px bg-stone-200 flex-1"></div>
+                        <span class="text-xs text-stone-400">或輸入優惠代碼</span>
+                        <div class="h-px bg-stone-200 flex-1"></div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <input type="text" id="manual-coupon-input" placeholder="例如: NEW2026 或 SAKURA1000" class="flex-1 p-3 bg-white border border-stone-300 text-xs sm:text-sm uppercase focus:outline-none focus:ring-1 focus:ring-[#9A4141] rounded-md">
+                        <button onclick="applyManualCoupon()" class="px-6 py-3 bg-[#436B75] hover:bg-[#2C4A52] text-white font-bold text-xs sm:text-sm transition cursor-pointer rounded-md">
+                            套用代碼
+                        </button>
+                    </div>
+
+                    <div id="coupon-status-msg" class="text-xs font-semibold hidden p-3 border rounded-md"></div>
+                </div>
+
+                <!-- 3. 付款方式選擇 -->
+                <div class="bg-white border-2 border-stone-300 p-6 sm:p-8 shadow-md rounded-xl space-y-4 font-mono">
+                    <h3 class="text-base font-bold text-[#2B2B2B] flex items-center gap-2 border-b border-dashed border-stone-300 pb-3 font-serif" style="font-family: 'Noto Serif TC', serif;">
+                        <i class="fa-regular fa-credit-card text-[#9A4141]"></i> 選擇線上付款方式 (PAYMENT METHOD)
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <label data-method="credit" onclick="selectPayMethod('credit')" class="pay-method-label flex items-center gap-3 p-4 border-2 border-[#9A4141] bg-rose-50/50 cursor-pointer transition-all rounded-lg">
+                            <input type="radio" name="pay_method" value="credit" checked class="text-[#9A4141]">
+                            <span class="text-xs sm:text-sm font-bold text-[#2B2B2B]"><i class="fa-solid fa-credit-card mr-1.5 text-[#9A4141]"></i> 信用卡付款</span>
+                        </label>
+                        <label data-method="linepay" onclick="selectPayMethod('linepay')" class="pay-method-label flex items-center gap-3 p-4 border border-stone-300 bg-white cursor-pointer hover:border-[#436B75] transition-all rounded-lg">
+                            <input type="radio" name="pay_method" value="linepay" class="text-[#9A4141]">
+                            <span class="text-xs sm:text-sm font-bold text-[#2B2B2B]"><i class="fa-brands fa-line text-emerald-600 mr-1.5"></i> LINE Pay</span>
+                        </label>
+                        <label data-method="atm" onclick="selectPayMethod('atm')" class="pay-method-label flex items-center gap-3 p-4 border border-stone-300 bg-white cursor-pointer hover:border-[#436B75] transition-all rounded-lg">
+                            <input type="radio" name="pay_method" value="atm" class="text-[#9A4141]">
+                            <span class="text-xs sm:text-sm font-bold text-[#2B2B2B]"><i class="fa-solid fa-building-columns text-[#436B75] mr-1.5"></i> ATM 轉帳</span>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 右側：訂單總計金額試算卡片 (佔 4 欄) -->
+            <div class="lg:col-span-4 bg-white border-2 border-stone-300 p-6 sm:p-8 shadow-md rounded-xl space-y-6 sticky top-28 font-mono relative">
+                <div class="border-b-2 border-dashed border-stone-300 pb-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-stone-400 font-bold uppercase tracking-wider block">PAYMENT RECEIPT</span>
+                        <h3 class="text-lg font-bold text-[#2B2B2B] font-serif" style="font-family: 'Noto Serif TC', serif;">費用總計明細</h3>
+                    </div>
+                    <i class="fa-solid fa-receipt text-[#9A4141] text-2xl"></i>
+                </div>
+                
+                <div class="space-y-4 text-xs sm:text-sm text-stone-600">
+                    <div class="flex justify-between">
+                        <span>行程原價小計</span>
+                        <span id="summary-original-price" class="font-bold text-[#2B2B2B]">TWD 0</span>
+                    </div>
+                    <div class="flex justify-between text-[#436B75] font-semibold">
+                        <span>折價券折扣金額</span>
+                        <span id="summary-discount-amount">- TWD 0</span>
+                    </div>
+                    <div class="border-t border-dashed border-stone-300 pt-4 flex justify-between items-baseline">
+                        <span class="text-sm font-bold text-[#2B2B2B]">最終應付金額</span>
+                        <span id="summary-final-price" class="text-2xl sm:text-3xl font-bold text-[#9A4141] font-serif" style="font-family: 'Noto Serif TC', serif;">TWD 0</span>
+                    </div>
+                </div>
+
+                <button onclick="confirmPayment()" class="w-full py-4 bg-[#9A4141] hover:bg-[#7D3333] text-white font-bold transition shadow-md text-xs sm:text-sm tracking-wider cursor-pointer uppercase flex items-center justify-center gap-2 rounded-lg">
+                    <i class="fa-solid fa-lock"></i> 確認安全付款 (PAY NOW)
+                </button>
+
+                <p class="text-xs text-stone-400 text-center leading-relaxed">
+                    點擊確認即代表同意 Wanderlust 服務條款與旅遊定型化契約。
+                </p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-stone-200/70 border-t border-stone-300/60 mt-12 py-10">
+        <div class="w-full max-w-[95%] xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-4 text-center text-xs text-stone-500 font-mono">
+            © 2026 Wanderlust Travel Agency. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- 結帳頁面全邏輯 -->
+    <script>
+        let checkoutItem = null;
+        let originalPrice = 0;
+        let discountAmount = 0;
+        let appliedCouponCode = null;
+
+        const couponDatabase = {
+            'NEW2026': { type: 'percent', value: 0.88, name: '新戶首購 88 折' },
+            'WANDER2026': { type: 'fixed', value: 1000, name: '早鳥專屬折價券 NT$1,000' },
+            'SAKURA1000': { type: 'fixed', value: 1000, name: '日韓賞櫻現折 $1,000' },
+            'VIP95OFF': { type: 'percent', value: 0.95, name: 'VIP 95折優惠碼' },
+            'EARLY500': { type: 'fixed', value: 500, name: '早鳥訂購現折 $500' },
+            'JAPANSIM5D': { type: 'fixed', value: 500, name: '日本上網卡免費券' },
+            'REVIEW88': { type: 'percent', value: 0.88, name: '心得回饋 88 折優惠券' }
+        };
+
+        const couponIDMapping = {
+            'btn-coupon-1': 'WANDER2026',
+            'btn-coupon-2': 'VIP95OFF',
+            'btn-coupon-3': 'JAPANSIM5D',
+            'btn-coupon-review': 'REVIEW88'
+        };
+
+        const codeToIdMap = {
+            'WANDER2026': 'btn-coupon-1',
+            'NEW2026': 'btn-coupon-1',
+            'VIP95OFF': 'btn-coupon-2',
+            'SAKURA1000': 'btn-coupon-2',
+            'JAPANSIM5D': 'btn-coupon-3',
+            'EARLY500': 'btn-coupon-3',
+            'REVIEW88': 'btn-coupon-review'
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCheckoutData();
+            loadUserClaimedCoupons();
+        });
+
+        function selectPayMethod(methodVal) {
+            document.querySelectorAll('.pay-method-label').forEach(label => {
+                label.classList.remove('border-2', 'border-[#9A4141]', 'bg-rose-50/50');
+                label.classList.add('border', 'border-stone-300', 'bg-white');
+            });
+
+            const activeLabel = document.querySelector(`.pay-method-label[data-method="${methodVal}"]`);
+            if (activeLabel) {
+                activeLabel.classList.remove('border-stone-300', 'bg-white');
+                activeLabel.classList.add('border-2', 'border-[#9A4141]', 'bg-rose-50/50');
+                const radioInput = activeLabel.querySelector('input[type="radio"]');
+                if (radioInput) radioInput.checked = true;
+            }
+        }
+
+        function initCheckoutData() {
+            const rawData = localStorage.getItem('checkout_item');
+            if (!rawData) {
+                alert('查無待結帳的行程資料，將帶您返回購物車！');
+                window.location.href = 'cart.html';
+                return;
+            }
+
+            checkoutItem = JSON.parse(rawData);
+
+            const titleText = checkoutItem.title || '熱門精選行程';
+            document.getElementById('pay-item-title').textContent = titleText;
+            document.getElementById('pay-item-img').src = checkoutItem.img || 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=600&q=80';
+            document.getElementById('pay-item-tag').textContent = checkoutItem.tag || '#已選預訂';
+            
+            let displayDate = checkoutItem.travelDate || checkoutItem.date;
+            if (!displayDate || displayDate === '近期' || displayDate.includes('近期')) {
+                const dateMatch = titleText.match(/\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}/);
+                if (dateMatch) {
+                    displayDate = dateMatch[0];
+                } else {
+                    displayDate = '2026/12/20';
+                }
+            }
+            document.getElementById('pay-item-date').textContent = displayDate;
+            const refCode = checkoutItem.orderId || 'WL-2026-4301';
+            document.getElementById('pay-item-orderid').textContent = `REF: ${refCode}`;
+
+            const customContainer = document.getElementById('pay-custom-details');
+            if (customContainer) {
+                const hasFlight = checkoutItem.flight && checkoutItem.flight.trim() !== '';
+                const hasRoom = checkoutItem.room && checkoutItem.room.trim() !== '';
+                let addonsList = [];
+                if (Array.isArray(checkoutItem.addons)) addonsList = checkoutItem.addons;
+                else if (typeof checkoutItem.addons === 'string' && checkoutItem.addons.trim() !== '') addonsList = checkoutItem.addons.split(',').map(s => s.trim());
+                
+                if (hasFlight || hasRoom || addonsList.length > 0) {
+                    let addonsHTML = addonsList.map(a => `<span class="inline-flex items-center gap-1 bg-[#436B75]/10 text-[#436B75] border border-[#436B75]/20 text-xs font-mono font-semibold px-2 py-0.5 rounded-sm">+ ${typeof a === 'object' ? a.name : a}</span>`).join(' ');
+                    customContainer.innerHTML = `
+                        <div class="p-4 bg-stone-50 border border-dashed border-stone-300 rounded-md text-xs sm:text-sm font-mono space-y-2 mt-3">
+                            <div class="font-bold text-[#436B75] border-b border-stone-200 pb-1.5 mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-sliders"></i>
+                                <span>預訂方案客製明細</span>
+                            </div>
+                            ${hasFlight ? `<div class="flex items-center text-stone-700"><span class="text-stone-400 w-16 flex-shrink-0"><i class="fa-solid fa-plane text-[#9A4141] mr-1"></i>航班:</span><span class="font-bold text-stone-800">${checkoutItem.flight}</span></div>` : ''}
+                            ${hasRoom ? `<div class="flex items-center text-stone-700"><span class="text-stone-400 w-16 flex-shrink-0"><i class="fa-solid fa-bed text-[#9A4141] mr-1"></i>房型:</span><span class="font-bold text-stone-800">${checkoutItem.room}</span></div>` : ''}
+                            ${addonsList.length > 0 ? `<div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="text-stone-400 w-16 flex-shrink-0"><i class="fa-solid fa-cubes text-[#9A4141] mr-1"></i>加購:</span><div class="flex flex-wrap gap-1">${addonsHTML}</div></div>` : ''}
+                        </div>
+                    `;
+                    customContainer.classList.remove('hidden');
+                } else {
+                    customContainer.classList.add('hidden');
+                    customContainer.innerHTML = '';
+                }
+            }
+
+            originalPrice = parseInt((checkoutItem.price || '0').replace(/[^0-9]/g, ''), 10) || 0;
+            updatePriceDisplay();
+        }
+
+        function loadUserClaimedCoupons() {
+            const currentUser = localStorage.getItem('currentUser');
+            const selectEl = document.getElementById('claimed-coupon-select');
+            if (!currentUser || !selectEl) return;
+
+            const userCouponKey = `claimed_coupons_${currentUser}`;
+            const claimedBtnIds = JSON.parse(localStorage.getItem(userCouponKey) || '[]');
+
+            claimedBtnIds.forEach(btnId => {
+                const code = couponIDMapping[btnId] || btnId;
+                const info = couponDatabase[code];
+                if (info) {
+                    const option = document.createElement('option');
+                    option.value = code;
+                    option.textContent = `【已領取】${info.name} (優惠碼: ${code})`;
+                    selectEl.appendChild(option);
+                }
+            });
+        }
+
+        function applySelectCoupon() {
+            const selectEl = document.getElementById('claimed-coupon-select');
+            const code = selectEl.value;
+            if (code) {
+                document.getElementById('manual-coupon-input').value = code;
+                calculateDiscount(code);
+            } else {
+                discountAmount = 0;
+                appliedCouponCode = null;
+                hideStatusMsg();
+                updatePriceDisplay();
+            }
+        }
+
+        function applyManualCoupon() {
+            const inputEl = document.getElementById('manual-coupon-input');
+            const code = (inputEl.value || '').trim().toUpperCase();
+            if (!code) {
+                alert('請先輸入優惠代碼！');
+                return;
+            }
+            calculateDiscount(code);
+        }
+
+        function calculateDiscount(code) {
+            const info = couponDatabase[code];
+            const msgEl = document.getElementById('coupon-status-msg');
+
+            if (!info) {
+                discountAmount = 0;
+                appliedCouponCode = null;
+                msgEl.className = 'text-xs font-semibold p-3 border bg-rose-50 text-rose-800 border-rose-200 rounded-md';
+                msgEl.textContent = `❌ 無效或已過期的優惠碼：${code}`;
+                msgEl.classList.remove('hidden');
+            } else {
+                if (info.type === 'percent') {
+                    discountAmount = Math.round(originalPrice * (1 - info.value));
+                } else if (info.type === 'fixed') {
+                    discountAmount = info.value;
+                }
+
+                appliedCouponCode = code;
+                msgEl.className = 'text-xs font-semibold p-3 border bg-emerald-50 text-emerald-800 border-emerald-200 rounded-md';
+                msgEl.textContent = `🎉 成功套用【${info.name}】，已為您省下 TWD ${discountAmount.toLocaleString()}！`;
+                msgEl.classList.remove('hidden');
+            }
+
+            updatePriceDisplay();
+        }
+
+        function hideStatusMsg() {
+            document.getElementById('coupon-status-msg').classList.add('hidden');
+        }
+
+        function updatePriceDisplay() {
+            const finalPrice = Math.max(0, originalPrice - discountAmount);
+
+            document.getElementById('summary-original-price').textContent = `TWD ${originalPrice.toLocaleString()}`;
+            document.getElementById('summary-discount-amount').textContent = `- TWD ${discountAmount.toLocaleString()}`;
+            document.getElementById('summary-final-price').textContent = `TWD ${finalPrice.toLocaleString()}`;
+        }
+
+        function confirmPayment() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) return;
+
+            const finalPriceText = document.getElementById('summary-final-price').textContent;
+
+            if (confirm(`確認要支付 ${finalPriceText} 完成行程預訂嗎？`)) {
+                
+                if (appliedCouponCode) {
+                    const targetBtnId = codeToIdMap[appliedCouponCode] || appliedCouponCode;
+                    const userCouponKey = `claimed_coupons_${currentUser}`;
+                    let claimedIds = JSON.parse(localStorage.getItem(userCouponKey) || '[]');
+                    
+                    claimedIds = claimedIds.filter(id => id !== targetBtnId && id !== appliedCouponCode);
+                    localStorage.setItem(userCouponKey, JSON.stringify(claimedIds));
+
+                    if (typeof window.updateCouponBadge === 'function') {
+                        window.updateCouponBadge();
+                    }
+                }
+
+                if (checkoutItem && typeof checkoutItem.cartIndex !== 'undefined') {
+                    const userCartKey = `user_cart_${currentUser}`;
+                    let cartItems = JSON.parse(localStorage.getItem(userCartKey) || '[]');
+                    cartItems.splice(checkoutItem.cartIndex, 1);
+                    localStorage.setItem(userCartKey, JSON.stringify(cartItems));
+                }
+
+                const completedKey = `completed_activities_${currentUser}`;
+                let completedList = JSON.parse(localStorage.getItem(completedKey) || '[]');
+
+                const displayDate = document.getElementById('pay-item-date').textContent;
+
+                completedList.push({
+                    id: 'act-' + Date.now(),
+                    title: checkoutItem.title || '熱門預訂行程',
+                    date: displayDate,
+                    img: checkoutItem.img || 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=600&q=80',
+                    price: finalPriceText,
+                    reviewed: false
+                });
+
+                localStorage.setItem(completedKey, JSON.stringify(completedList));
+                localStorage.removeItem('checkout_item');
+
+                alert(`🎉 付款成功！實付金額 ${finalPriceText}，感謝您的預訂。將帶您前往「旅行日誌」檢視行程足跡！`);
+                window.location.href = 'journal.html';
+            }
+        }
+    </script>
+</body>
+
+</html>
