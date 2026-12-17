@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+
+<head>
+    <script type="module" src="./firebase-service.js"></script>
+    <script src="i18n.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">   
+    <title>Wanderlust Travel - 旅行手帳首頁</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter, Noto Sans TC, Noto Serif TC, Caveat (手寫體) -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coral: { 50: '#F7ECEB', 100: '#E8CECD', 300: '#E2A99B', 600: '#9A4141', 700: '#7D3333' },
+                        dark: '#2B2B2B',
+                    },
+                    fontFamily: { 
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                        serif: ['Noto Serif TC', 'serif'],
+                        hand: ['Caveat', 'cursive']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .carousel-slide {
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 隱藏手機版橫向滑動條但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 無縫向左平滑滾動動畫 + 滑鼠懸停絕對靜止 */
+        @keyframes marquee-left {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .animate-marquee-left {
+            display: flex;
+            width: max-content;
+            animation: marquee-left 32s linear infinite;
+        }
+
+        .marquee-container:hover .animate-marquee-left,
+        .animate-marquee-left:hover {
+            animation-play-state: paused !important;
+        }
+
+        /* 真實橫線信紙樣式 (Ruled Letter Paper) */
+        .letter-paper-ruled {
+            background-color: #FFFDF9;
+            background-image: repeating-linear-gradient(transparent, transparent 27px, #EFE8D8 28px);
+            background-position: 0 5px;
+        }
+
+        /* 牛皮紙信封袋 */
+        .envelope-pocket {
+            background-color: #E8E0CE;
+            background-image: radial-gradient(#D8CEA8 1.2px, transparent 1.2px);
+            background-size: 10px 10px;
+        }
+    </style>
+</head>
+
+<body class="bg-[#FAF6EE] text-[#2B2B2B] flex flex-col min-h-screen">
+
+    <!-- HEADER & NAVBAR (由 auth.js 動態渲染) -->
+    <div id="header-container"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl w-full mx-auto px-3.5 md:px-6 lg:px-8 py-4 md:py-8 space-y-7 md:space-y-12 flex-grow">
+
+        <!-- 1. INTERACTIVE WORLD MAP (復古手帳風可滑動世界探索地圖) -->
+        <div id="world-map-wrapper" class="bg-[#FAF6EE] border-2 border-stone-300 shadow-md overflow-hidden select-none">
+            
+            <!-- 頂部控制列：手機版單行橫向滑動、平板/桌機展開 -->
+            <div class="bg-[#FAF6EE] border-b border-dashed border-stone-300 px-3 md:px-5 py-2 md:py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+                <!-- 左側操作說明 -->
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <span class="w-5 h-5 md:w-6 md:h-6 rounded-full bg-[#9A4141]/10 text-[#9A4141] flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-hand-pointer text-[10px] md:text-xs"></i>
+                    </span>
+                    <span class="text-xs md:text-sm font-bold text-[#2B2B2B] whitespace-nowrap" style="font-family: 'Noto Serif TC', serif;">拖曳地圖・點擊國家探索行程</span>
+                </div>
+
+                <!-- 右側洲別快捷定位按鈕 -->
+                <div class="flex items-center overflow-x-auto no-scrollbar md:flex-wrap gap-1.5 pb-0.5 md:pb-0">
+                    <button type="button" onclick="flyToRegion('world')" data-region="world" class="map-region-btn px-2.5 py-1 text-[11px] md:text-xs font-medium bg-[#9A4141] text-white border border-[#9A4141] shadow-2xs transition cursor-pointer whitespace-nowrap flex-shrink-0">全球總覽</button>
+                    <button type="button" onclick="flyToRegion('asia')" data-region="asia" class="map-region-btn px-2.5 py-1 text-[11px] md:text-xs font-medium bg-white hover:bg-[#9A4141] text-[#2B2B2B] hover:text-white border border-stone-300 shadow-2xs transition cursor-pointer whitespace-nowrap flex-shrink-0">亞洲精選</button>
+                    <button type="button" onclick="flyToRegion('europe')" data-region="europe" class="map-region-btn px-2.5 py-1 text-[11px] md:text-xs font-medium bg-white hover:bg-[#9A4141] text-[#2B2B2B] hover:text-white border border-stone-300 shadow-2xs transition cursor-pointer whitespace-nowrap flex-shrink-0">浪漫歐洲</button>
+                    <button type="button" onclick="flyToRegion('nordic')" data-region="nordic" class="map-region-btn px-2.5 py-1 text-[11px] md:text-xs font-medium bg-white hover:bg-[#9A4141] text-[#2B2B2B] hover:text-white border border-stone-300 shadow-2xs transition cursor-pointer whitespace-nowrap flex-shrink-0">北歐極光</button>
+                    <button type="button" onclick="flyToRegion('americas')" data-region="americas" class="map-region-btn px-2.5 py-1 text-[11px] md:text-xs font-medium bg-white hover:bg-[#9A4141] text-[#2B2B2B] hover:text-white border border-stone-300 shadow-2xs transition cursor-pointer whitespace-nowrap flex-shrink-0">美洲大洋洲</button>
+                    <button type="button" onclick="flyToRegion('mea')" data-region="mea" class="map-region-btn px-2.5 py-1 text-[11px] md:text-xs font-medium bg-white hover:bg-[#9A4141] text-[#2B2B2B] hover:text-white border border-stone-300 shadow-2xs transition cursor-pointer whitespace-nowrap flex-shrink-0">中東非洲</button>
+                </div>
+            </div>
+
+            <!-- 下方純淨地圖畫布（手機 260px / 平板 360px / 桌機 430px） -->
+            <div class="relative bg-[#F3EBDD] h-[260px] md:h-[360px] lg:h-[430px] overflow-hidden">
+                <!-- 背景羅盤浮水印裝飾 -->
+                <i class="fa-regular fa-compass absolute -bottom-10 -left-10 text-[140px] md:text-[180px] text-[#9A4141]/[0.06] pointer-events-none z-0"></i>
+
+                <!-- 右上角護照紀念印章 -->
+                <div class="absolute top-4 right-4 z-20 pointer-events-none opacity-85 hidden md:block">
+                    <div class="w-20 h-20 border-2 border-dashed border-[#9A4141] rounded-full flex flex-col items-center justify-center rotate-[-12deg] text-[#9A4141] bg-[#FAF6EE]/85 backdrop-blur-xs p-1 shadow-xs">
+                        <span class="text-[10px] font-mono tracking-tighter uppercase">Wanderlust</span>
+                        <span class="text-xs font-bold font-hand">PASSPORT</span>
+                        <span class="text-[10px] font-mono">2026.11</span>
+                    </div>
+                </div>
+
+                <!-- 互動 SVG 地圖畫布 -->
+                <div id="wl-map-canvas" class="w-full h-full cursor-grab active:cursor-grabbing relative z-10"></div>
+
+                <!-- 國家行程預覽拍立得小卡 -->
+                <div id="map-country-card" class="hidden absolute bottom-3 left-3 md:bottom-4 md:left-4 z-30 bg-[#FAF6EE] border-2 border-[#9A4141] p-3 md:p-3.5 shadow-xl max-w-[230px] md:max-w-xs transform -rotate-1 transition-all">
+                    <button type="button" onclick="closeMapCountryCard()" class="absolute top-2 right-2 text-stone-400 hover:text-[#2B2B2B] text-xs cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="map-card-flag" class="text-lg md:text-xl">🇯🇵</span>
+                        <div>
+                            <h3 id="map-card-name" class="text-sm md:text-base font-bold text-[#2B2B2B]" style="font-family: 'Noto Serif TC', serif;">日本</h3>
+                            <span id="map-card-en" class="text-[10px] font-mono text-stone-400 uppercase block leading-none">JAPAN</span>
+                        </div>
+                    </div>
+                    <p id="map-card-desc" class="text-[11px] md:text-xs text-stone-600 mt-1 leading-relaxed line-clamp-2">東京、京都賞櫻、北海道雪景與自由行精選</p>
+                    <a id="map-card-link" href="allsearch.html?query=日本" class="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#9A4141] hover:bg-[#7D3333] text-white text-xs font-bold transition shadow-2xs">
+                        <span>探索該區所有行程</span>
+                        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                    </a>
+                </div>
+
+                <!-- 右下角縮放與重置控制鈕 -->
+                <div class="absolute bottom-3 right-3 md:bottom-4 md:right-4 z-20 flex flex-col gap-1 bg-[#FAF6EE]/95 border border-stone-300 p-1 shadow-sm">
+                    <button type="button" onclick="zoomMapBy(1.45)" title="放大" class="w-6 h-6 md:w-7 md:h-7 flex items-center justify-center text-stone-700 hover:bg-[#9A4141] hover:text-white transition cursor-pointer text-xs">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <button type="button" onclick="zoomMapBy(0.7)" title="縮小" class="w-6 h-6 md:w-7 md:h-7 flex items-center justify-center text-stone-700 hover:bg-[#9A4141] hover:text-white transition cursor-pointer text-xs border-t border-stone-200">
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+                    <button type="button" onclick="flyToRegion('world')" title="重置視角" class="w-6 h-6 md:w-7 md:h-7 flex items-center justify-center text-stone-700 hover:bg-[#9A4141] hover:text-white transition cursor-pointer text-xs border-t border-stone-200">
+                        <i class="fa-solid fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 四大品牌優勢 (平板 2x2 / 桌機 4 欄；手機依 Figma 線框圖精簡隱藏) -->
+        <div class="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+            <div class="border-2 border-dashed border-[#9A4141] rounded-2xl p-3.5 bg-[#9A4141]/5 text-[#9A4141] flex items-center space-x-3 transform -rotate-2 hover:rotate-0 hover:scale-105 transition duration-200 cursor-default select-none">
+                <div class="w-11 h-11 border-2 border-[#9A4141] rounded-full flex flex-col items-center justify-center flex-shrink-0 bg-[#FAF6EE] shadow-xs">
+                    <i class="fa-solid fa-shield-halved text-lg"></i>
+                    <span class="text-[7px] font-mono uppercase font-bold leading-none mt-0.5">SEAL</span>
+                </div>
+                <div>
+                    <div class="text-base font-bold text-[#9A4141] tracking-wide">品質嚴選保證</div>
+                    <div class="text-xs text-stone-600 mt-0.5">精選星級住宿與航班</div>
+                </div>
+            </div>
+
+            <div class="border-2 border-dashed border-[#9A4141] rounded-2xl p-3.5 bg-[#9A4141]/5 text-[#9A4141] flex items-center space-x-3 transform rotate-1 hover:rotate-0 hover:scale-105 transition duration-200 cursor-default select-none">
+                <div class="w-11 h-11 border-2 border-[#9A4141] rounded-full flex flex-col items-center justify-center flex-shrink-0 bg-[#FAF6EE] shadow-xs">
+                    <i class="fa-solid fa-hand-holding-dollar text-lg"></i>
+                    <span class="text-[7px] font-mono uppercase font-bold leading-none mt-0.5">PRICE</span>
+                </div>
+                <div>
+                    <div class="text-base font-bold text-[#9A4141] tracking-wide">價格透明公開</div>
+                    <div class="text-xs text-stone-600 mt-0.5">無隱藏費用與購物</div>
+                </div>
+            </div>
+
+            <div class="border-2 border-dashed border-[#9A4141] rounded-2xl p-3.5 bg-[#9A4141]/5 text-[#9A4141] flex items-center space-x-3 transform -rotate-1 hover:rotate-0 hover:scale-105 transition duration-200 cursor-default select-none">
+                <div class="w-11 h-11 border-2 border-[#9A4141] rounded-full flex flex-col items-center justify-center flex-shrink-0 bg-[#FAF6EE] shadow-xs">
+                    <i class="fa-solid fa-plane-circle-check text-lg"></i>
+                    <span class="text-[7px] font-mono uppercase font-bold leading-none mt-0.5">GO!</span>
+                </div>
+                <div>
+                    <div class="text-base font-bold text-[#9A4141] tracking-wide">成團率保障</div>
+                    <div class="text-xs text-stone-600 mt-0.5">指定梯次保證出發</div>
+                </div>
+            </div>
+
+            <div class="border-2 border-dashed border-[#9A4141] rounded-2xl p-3.5 bg-[#9A4141]/5 text-[#9A4141] flex items-center space-x-3 transform rotate-2 hover:rotate-0 hover:scale-105 transition duration-200 cursor-default select-none">
+                <div class="w-11 h-11 border-2 border-[#9A4141] rounded-full flex flex-col items-center justify-center flex-shrink-0 bg-[#FAF6EE] shadow-xs">
+                    <i class="fa-solid fa-headset text-lg"></i>
+                    <span class="text-[7px] font-mono uppercase font-bold leading-none mt-0.5">24H</span>
+                </div>
+                <div>
+                    <div class="text-base font-bold text-[#9A4141] tracking-wide">24H 專人服務</div>
+                    <div class="text-xs text-stone-600 mt-0.5">專業顧問一對一服務</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. MIDDLE GRID：手機版為「左圖右文推薦卡 + 橫向優惠卡與一鍵領取」；桌機為「2:1 雙欄並排」 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch">
+            
+            <!-- LEFT 2 COLUMNS: 當季推薦行程 -->
+            <div class="lg:col-span-2 bg-white p-3.5 md:p-6 border border-stone-300 shadow-sm flex flex-col justify-between relative">
+                <!-- 右上角紙膠帶（平板以上顯示） -->
+                <div class="hidden md:block absolute -top-3 right-8 w-24 h-5 bg-[#9A4141]/80 border-l border-r border-dashed border-white/60 transform rotate-2 z-10 pointer-events-none"></div>
+
+                <div class="flex flex-col flex-1">
+                    <!-- 標題列（平板以上顯示；手機版直接呈現Figma左圖右文卡片） -->
+                    <div class="hidden md:flex items-center justify-between gap-2 mb-4 border-b border-dashed border-stone-300 pb-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <i class="fa-solid fa-fire text-[#9A4141] text-2xl flex-shrink-0"></i>
+                            <h2 class="text-xl lg:text-2xl font-bold text-[#2B2B2B] truncate" style="font-family: 'Noto Serif TC', serif;">當季推薦行程</h2>
+                        </div>
+                        <span class="text-sm text-stone-500 font-medium font-hand text-base whitespace-nowrap flex-shrink-0">Travel Journal Pick</span>
+                    </div>
+
+                    <!-- 輪播面板：手機版 h-44 左圖右文 / 平板 md:h-72 / 桌機 lg:flex-1 -->
+                    <div class="bg-white md:p-3 flex-1 flex flex-col justify-between">
+                        <div class="relative h-44 md:h-72 lg:flex-1 lg:min-h-[18rem] overflow-hidden group">
+                            <div id="seasonal-carousel" class="relative w-full h-full">
+                                
+                                <!-- Slide 1 -->
+                                <div class="seasonal-slide carousel-slide active flex flex-row md:block bg-[#FAF8F5] md:bg-transparent border md:border-0 border-stone-200">
+                                    <div class="w-[46%] md:w-full h-full flex-shrink-0 overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=900&q=80" class="w-full h-full object-cover" alt="日本賞楓之旅">
+                                    </div>
+                                    <div class="w-[54%] md:w-full p-3 md:p-6 md:absolute md:inset-0 md:bg-gradient-to-t md:from-[#2B2B2B]/90 md:via-[#2B2B2B]/30 md:to-transparent flex flex-col justify-between md:justify-end text-[#2B2B2B] md:text-white min-w-0">
+                                        <div>
+                                            <div class="flex flex-wrap gap-1 md:gap-2 mb-1.5 md:mb-2">
+                                                <span class="bg-[#9A4141] text-white text-[10px] md:text-sm px-1.5 md:px-2.5 py-0.5 font-medium whitespace-nowrap">#日本賞楓之旅</span>
+                                                <span class="bg-stone-200 md:bg-stone-700 text-stone-700 md:text-white text-[10px] md:text-sm px-1.5 md:px-2.5 py-0.5 font-medium whitespace-nowrap">#秘境溫泉</span>
+                                            </div>
+                                            <h3 class="text-sm md:text-lg font-bold font-serif line-clamp-2 md:line-clamp-1" style="font-family: 'Noto Serif TC', serif;">日本關西秋季賞楓與秘境溫泉 5 日</h3>
+                                            <p class="text-[11px] md:text-sm text-stone-500 md:text-stone-200 line-clamp-2 md:line-clamp-1 mt-1">嵐山小火車紅葉隧道、清水寺夜間特別拜觀、一泊二食頂級會席。</p>
+                                        </div>
+                                        <div class="mt-2 md:mt-4 flex items-center justify-between gap-2">
+                                            <span class="text-[#9A4141] md:text-[#FAF6EE] font-bold text-sm md:text-2xl whitespace-nowrap">TWD 39,800 <span class="text-[10px] md:text-sm font-normal text-stone-400 md:text-stone-300">起</span></span>
+                                            <a href="theme.html" class="px-2.5 py-1 md:px-4 md:py-2 bg-stone-200 md:bg-[#9A4141] hover:bg-[#7D3333] text-stone-700 md:text-white hover:text-white text-xs md:text-sm font-medium transition whitespace-nowrap flex-shrink-0">
+                                                <span class="md:hidden">more</span>
+                                                <span class="hidden md:inline">查看詳情</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Slide 2 -->
+                                <div class="seasonal-slide carousel-slide flex flex-row md:block bg-[#FAF8F5] md:bg-transparent border md:border-0 border-stone-200">
+                                    <div class="w-[46%] md:w-full h-full flex-shrink-0 overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=900&q=80" class="w-full h-full object-cover" alt="秋蟹品嚐之旅">
+                                    </div>
+                                    <div class="w-[54%] md:w-full p-3 md:p-6 md:absolute md:inset-0 md:bg-gradient-to-t md:from-[#2B2B2B]/90 md:via-[#2B2B2B]/30 md:to-transparent flex flex-col justify-between md:justify-end text-[#2B2B2B] md:text-white min-w-0">
+                                        <div>
+                                            <div class="flex flex-wrap gap-1 md:gap-2 mb-1.5 md:mb-2">
+                                                <span class="bg-[#9A4141] text-white text-[10px] md:text-sm px-1.5 md:px-2.5 py-0.5 font-medium whitespace-nowrap">#秋蟹品嚐之旅</span>
+                                                <span class="bg-stone-200 md:bg-stone-700 text-stone-700 md:text-white text-[10px] md:text-sm px-1.5 md:px-2.5 py-0.5 font-medium whitespace-nowrap">#旬味美饌</span>
+                                            </div>
+                                            <h3 class="text-sm md:text-lg font-bold font-serif line-clamp-2 md:line-clamp-1" style="font-family: 'Noto Serif TC', serif;">旬味盛宴・秋蟹品嚐與日本三景慢遊 5 日</h3>
+                                            <p class="text-[11px] md:text-sm text-stone-500 md:text-stone-200 line-clamp-2 md:line-clamp-1 mt-1">產地直達活松葉蟹三大吃、宮島嚴島神社大鳥居。</p>
+                                        </div>
+                                        <div class="mt-2 md:mt-4 flex items-center justify-between gap-2">
+                                            <span class="text-[#9A4141] md:text-[#FAF6EE] font-bold text-sm md:text-2xl whitespace-nowrap">TWD 42,500 <span class="text-[10px] md:text-sm font-normal text-stone-400 md:text-stone-300">起</span></span>
+                                            <a href="theme.html#food" class="px-2.5 py-1 md:px-4 md:py-2 bg-stone-200 md:bg-[#9A4141] hover:bg-[#7D3333] text-stone-700 md:text-white hover:text-white text-xs md:text-sm font-medium transition whitespace-nowrap flex-shrink-0">
+                                                <span class="md:hidden">more</span>
+                                                <span class="hidden md:inline">查看詳情</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Slide 3 -->
+                                <div class="seasonal-slide carousel-slide flex flex-row md:block bg-[#FAF8F5] md:bg-transparent border md:border-0 border-stone-200">
+                                    <div class="w-[46%] md:w-full h-full flex-shrink-0 overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=80" class="w-full h-full object-cover" alt="歐洲古蹟之旅">
+                                    </div>
+                                    <div class="w-[54%] md:w-full p-3 md:p-6 md:absolute md:inset-0 md:bg-gradient-to-t md:from-[#2B2B2B]/90 md:via-[#2B2B2B]/30 md:to-transparent flex flex-col justify-between md:justify-end text-[#2B2B2B] md:text-white min-w-0">
+                                        <div>
+                                            <div class="flex flex-wrap gap-1 md:gap-2 mb-1.5 md:mb-2">
+                                                <span class="bg-[#9A4141] text-white text-[10px] md:text-sm px-1.5 md:px-2.5 py-0.5 font-medium whitespace-nowrap">#歐洲古蹟之旅</span>
+                                                <span class="bg-stone-200 md:bg-stone-700 text-stone-700 md:text-white text-[10px] md:text-sm px-1.5 md:px-2.5 py-0.5 font-medium whitespace-nowrap">#世界遺產</span>
+                                            </div>
+                                            <h3 class="text-sm md:text-lg font-bold font-serif line-clamp-2 md:line-clamp-1" style="font-family: 'Noto Serif TC', serif;">歐洲中世紀古蹟與文化藝術巡禮 10 日</h3>
+                                            <p class="text-[11px] md:text-sm text-stone-500 md:text-stone-200 line-clamp-2 md:line-clamp-1 mt-1">羅馬競技場、梵蒂岡博物館專人導覽。</p>
+                                        </div>
+                                        <div class="mt-2 md:mt-4 flex items-center justify-between gap-2">
+                                            <span class="text-[#9A4141] md:text-[#FAF6EE] font-bold text-sm md:text-2xl whitespace-nowrap">TWD 89,000 <span class="text-[10px] md:text-sm font-normal text-stone-400 md:text-stone-300">起</span></span>
+                                            <a href="theme.html#culture" class="px-2.5 py-1 md:px-4 md:py-2 bg-stone-200 md:bg-[#9A4141] hover:bg-[#7D3333] text-stone-700 md:text-white hover:text-white text-xs md:text-sm font-medium transition whitespace-nowrap flex-shrink-0">
+                                                <span class="md:hidden">more</span>
+                                                <span class="hidden md:inline">查看詳情</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <button id="seasonal-prev" class="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition z-20 cursor-pointer"><i class="fa-solid fa-chevron-left text-sm"></i></button>
+                            <button id="seasonal-next" class="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition z-20 cursor-pointer"><i class="fa-solid fa-chevron-right text-sm"></i></button>
+                        </div>
+
+                        <!-- 手寫簽名文字（平板以上顯示） -->
+                        <div class="hidden md:flex pt-5 pb-1 px-2 items-center justify-between">
+                            <div class="font-hand text-3xl lg:text-4xl text-[#9A4141] font-bold transform -rotate-2 ml-2 pointer-events-none select-none">
+                                Wish you were here ~ ♡
+                            </div>
+                            <span class="text-xs font-mono text-stone-400">MEMORIES #2026</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="seasonal-dots" class="flex justify-center space-x-2 mt-3 md:mt-4 pt-1">
+                    <span class="seasonal-dot w-2 h-2 md:w-2.5 md:h-2.5 bg-[#9A4141] rounded-full cursor-pointer"></span>
+                    <span class="seasonal-dot w-2 h-2 md:w-2.5 md:h-2.5 bg-stone-300 hover:bg-stone-400 rounded-full cursor-pointer transition"></span>
+                    <span class="seasonal-dot w-2 h-2 md:w-2.5 md:h-2.5 bg-stone-300 hover:bg-stone-400 rounded-full cursor-pointer transition"></span>
+                </div>
+            </div>
+
+            <!-- RIGHT 1 COLUMN: 手帳優惠卡（手機橫向滑動 + 一鍵領取 / 平板 3 欄 / 桌機直排） -->
+            <div class="bg-transparent md:bg-white p-0 md:p-6 md:border md:border-stone-300 md:shadow-sm flex flex-col justify-between space-y-3 md:space-y-4">
+                <div class="flex items-center justify-between gap-2 md:border-b md:border-dashed md:border-stone-300 md:pb-4">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="fa-solid fa-scissors text-[#9A4141] text-lg md:text-xl flex-shrink-0"></i>
+                        <h2 class="text-lg md:text-xl lg:text-2xl font-bold text-[#2B2B2B] whitespace-nowrap" style="font-family: 'Noto Serif TC', serif;">手帳優惠卡</h2>
+                    </div>
+                    <span class="text-xs font-hand text-base lg:text-lg text-[#9A4141] font-bold transform -rotate-3 whitespace-nowrap flex-shrink-0">✂ Clip & Save!</span>
+                </div>
+
+                <!-- 優惠卡清單：手機橫向滑動（露出一點第3張）、平板3欄、桌機垂直堆疊 -->
+                <div class="flex overflow-x-auto no-scrollbar snap-x gap-3 md:grid md:grid-cols-3 lg:flex lg:flex-col lg:space-y-4 lg:gap-0">
+                    <!-- 折扣卡 #1 -->
+                    <div onclick="claimCoupon('早鳥專屬折價券 NT$1,000', 'WANDER2026', 'btn-coupon-1')" class="min-w-[44%] w-[44%] snap-start flex-shrink-0 md:min-w-0 md:w-auto bg-white md:bg-[#FAF8F5] border-2 border-dashed border-stone-300 p-3 md:p-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 hover:border-[#9A4141] transition cursor-pointer group shadow-xs relative">
+                        <div class="w-full sm:w-auto sm:pr-3 sm:border-r border-stone-300 flex-1 min-w-0 space-y-0.5 text-center sm:text-left">
+                            <div class="flex items-center justify-center sm:justify-start gap-1.5">
+                                <span class="text-[9px] md:text-[10px] font-mono text-white bg-[#9A4141] px-1.5 py-0.2 whitespace-nowrap">EARLY BIRD</span>
+                                <span class="hidden sm:inline font-hand text-sm text-[#9A4141] font-bold whitespace-nowrap">- $1,000 off</span>
+                            </div>
+                            <div class="text-base md:text-lg lg:text-xl font-bold text-[#2B2B2B] whitespace-nowrap">立減 <span class="text-[#9A4141]">$1,000</span></div>
+                            <div class="text-[10px] md:text-xs text-stone-500 font-mono whitespace-nowrap">WANDER2026</div>
+                        </div>
+                        <div class="sm:pl-2 flex-shrink-0 text-center">
+                            <button id="btn-coupon-1" class="px-3 py-1 md:px-3.5 md:py-2 bg-[#9A4141] text-white text-xs md:text-sm font-medium hover:bg-[#7D3333] cursor-pointer transition shadow-xs whitespace-nowrap">領取</button>
+                        </div>
+                    </div>
+
+                    <!-- 折扣卡 #2 -->
+                    <div onclick="claimCoupon('VIP 95折優惠碼', 'VIP95OFF', 'btn-coupon-2')" class="min-w-[44%] w-[44%] snap-start flex-shrink-0 md:min-w-0 md:w-auto bg-white md:bg-[#FAF8F5] border-2 border-dashed border-stone-300 p-3 md:p-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 hover:border-[#9A4141] transition cursor-pointer group shadow-xs relative">
+                        <div class="w-full sm:w-auto sm:pr-3 sm:border-r border-stone-300 flex-1 min-w-0 space-y-0.5 text-center sm:text-left">
+                            <div class="flex items-center justify-center sm:justify-start gap-1.5">
+                                <span class="text-[9px] md:text-[10px] font-mono text-stone-700 bg-stone-200 px-1.5 py-0.2 whitespace-nowrap">VIP SPECIAL</span>
+                                <span class="hidden sm:inline font-hand text-sm text-[#9A4141] font-bold whitespace-nowrap">5% OFF</span>
+                            </div>
+                            <div class="text-base md:text-lg lg:text-xl font-bold text-[#2B2B2B] whitespace-nowrap">全館 <span class="text-[#9A4141]">95 折</span></div>
+                            <div class="text-[10px] md:text-xs text-stone-500 font-mono whitespace-nowrap">VIP95OFF</div>
+                        </div>
+                        <div class="sm:pl-2 flex-shrink-0 text-center">
+                            <button id="btn-coupon-2" class="px-3 py-1 md:px-3.5 md:py-2 bg-[#9A4141] text-white text-xs md:text-sm font-medium hover:bg-[#7D3333] cursor-pointer transition shadow-xs whitespace-nowrap">領取</button>
+                        </div>
+                    </div>
+
+                    <!-- 折扣卡 #3 -->
+                    <div onclick="claimCoupon('日本上網卡免費券', 'JAPANSIM5D', 'btn-coupon-3')" class="min-w-[44%] w-[44%] snap-start flex-shrink-0 md:min-w-0 md:w-auto bg-white md:bg-[#FAF8F5] border-2 border-dashed border-stone-300 p-3 md:p-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 hover:border-[#9A4141] transition cursor-pointer group shadow-xs relative">
+                        <div class="w-full sm:w-auto sm:pr-3 sm:border-r border-stone-300 flex-1 min-w-0 space-y-0.5 text-center sm:text-left">
+                            <div class="flex items-center justify-center sm:justify-start gap-1.5">
+                                <span class="text-[9px] md:text-[10px] font-mono text-stone-700 bg-stone-200 px-1.5 py-0.2 whitespace-nowrap">FREE GIFT</span>
+                                <span class="hidden sm:inline font-hand text-sm text-[#9A4141] font-bold whitespace-nowrap">SIM Card</span>
+                            </div>
+                            <div class="text-base md:text-lg lg:text-xl font-bold text-[#2B2B2B] whitespace-nowrap">免費 <span class="text-[#2B2B2B]">5日網卡</span></div>
+                            <div class="text-[10px] md:text-xs text-stone-500 font-mono whitespace-nowrap">JAPANSIM5D</div>
+                        </div>
+                        <div class="sm:pl-2 flex-shrink-0 text-center">
+                            <button id="btn-coupon-3" class="px-3 py-1 md:px-3.5 md:py-2 bg-[#9A4141] text-white text-xs md:text-sm font-medium hover:bg-[#7D3333] cursor-pointer transition shadow-xs whitespace-nowrap">領取</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 手機版一鍵領取按鈕（對齊 Figma 線框圖） -->
+                <button type="button" id="btn-claim-all" onclick="claimAllCoupons()" class="md:hidden w-full py-2.5 bg-stone-300 hover:bg-[#9A4141] text-[#2B2B2B] hover:text-white text-xs font-bold tracking-wider transition cursor-pointer shadow-2xs">
+                    一鍵領取
+                </button>
+
+                <!-- 平板/桌機版提示框 -->
+                <div class="hidden md:block bg-stone-100 p-3 text-center border border-dashed border-stone-300">
+                    <p class="text-xs lg:text-sm text-stone-700 font-medium"><i class="fa-solid fa-gift mr-1 text-[#9A4141]"></i> 領取後登入即可跨頁面留存優惠碼</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 熱門目的地快速探索 (手機 2x2 / 平板及桌機 4 欄) -->
+        <div class="space-y-3 md:space-y-4">
+            <div class="flex items-center justify-between md:border-b md:border-stone-300 md:pb-4">
+                <div class="flex items-center gap-2 md:gap-3">
+                    <i class="fa-solid fa-map-location-dot text-[#9A4141] text-lg md:text-2xl"></i>
+                    <h2 class="text-lg md:text-2xl font-bold text-[#2B2B2B]" style="font-family: 'Noto Serif TC', serif;">熱門目的地快速探索</h2>
+                </div>
+                <span class="text-xs md:text-sm text-stone-500 font-medium font-hand text-base">Postcard Album</span>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                <!-- 日本 -->
+                <a href="allsearch.html?query=日本" class="relative group bg-white p-2 md:p-2.5 border border-stone-300 shadow-sm lg:-rotate-1 hover:rotate-0 hover:scale-105 transition duration-300">
+                    <div class="overflow-hidden h-28 md:h-32 lg:h-36 relative border border-stone-200">
+                        <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="日本">
+                        <div class="absolute top-1.5 right-1.5 md:top-2 md:right-2 border border-dashed border-white text-white px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs font-mono bg-black/40 backdrop-blur-xs rotate-12">
+                            TOKYO
+                        </div>
+                    </div>
+                    <div class="pt-1.5 md:pt-2 flex justify-between items-center">
+                        <span class="text-sm md:text-base font-serif font-bold text-[#2B2B2B]">🇯🇵 日本漫遊</span>
+                        <span class="text-[10px] md:text-xs font-mono text-stone-400">JAPAN</span>
+                    </div>
+                </a>
+
+                <!-- 韓國 -->
+                <a href="allsearch.html?query=韓國" class="relative group bg-white p-2 md:p-2.5 border border-stone-300 shadow-sm lg:rotate-1 hover:rotate-0 hover:scale-105 transition duration-300">
+                    <div class="overflow-hidden h-28 md:h-32 lg:h-36 relative border border-stone-200">
+                        <img src="https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="韓國">
+                        <div class="absolute top-1.5 right-1.5 md:top-2 md:right-2 border border-dashed border-white text-white px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs font-mono bg-black/40 backdrop-blur-xs -rotate-6">
+                            SEOUL
+                        </div>
+                    </div>
+                    <div class="pt-1.5 md:pt-2 flex justify-between items-center">
+                        <span class="text-sm md:text-base font-serif font-bold text-[#2B2B2B]">🇰🇷 韓風潮流</span>
+                        <span class="text-[10px] md:text-xs font-mono text-stone-400">KOREA</span>
+                    </div>
+                </a>
+
+                <!-- 歐洲 -->
+                <a href="allsearch.html?query=歐洲" class="relative group bg-white p-2 md:p-2.5 border border-stone-300 shadow-sm lg:-rotate-1 hover:rotate-0 hover:scale-105 transition duration-300">
+                    <div class="overflow-hidden h-28 md:h-32 lg:h-36 relative border border-stone-200">
+                        <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="歐洲">
+                        <div class="absolute top-1.5 right-1.5 md:top-2 md:right-2 border border-dashed border-white text-white px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs font-mono bg-black/40 backdrop-blur-xs rotate-6">
+                            PARIS
+                        </div>
+                    </div>
+                    <div class="pt-1.5 md:pt-2 flex justify-between items-center">
+                        <span class="text-sm md:text-base font-serif font-bold text-[#2B2B2B]">🇪🇺 浪漫歐洲</span>
+                        <span class="text-[10px] md:text-xs font-mono text-stone-400">EUROPE</span>
+                    </div>
+                </a>
+
+                <!-- 泰國 -->
+                <a href="allsearch.html?query=泰國" class="relative group bg-white p-2 md:p-2.5 border border-stone-300 shadow-sm lg:rotate-1 hover:rotate-0 hover:scale-105 transition duration-300">
+                    <div class="overflow-hidden h-28 md:h-32 lg:h-36 relative border border-stone-200">
+                        <img src="https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover" alt="泰國">
+                        <div class="absolute top-1.5 right-1.5 md:top-2 md:right-2 border border-dashed border-white text-white px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs font-mono bg-black/40 backdrop-blur-xs -rotate-12">
+                            BANGKOK
+                        </div>
+                    </div>
+                    <div class="pt-1.5 md:pt-2 flex justify-between items-center">
+                        <span class="text-sm md:text-base font-serif font-bold text-[#2B2B2B]">🇹🇭 泰國渡假</span>
+                        <span class="text-[10px] md:text-xs font-mono text-stone-400">THAILAND</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 5. 旅客真心好評 -->
+        <div class="space-y-3 md:space-y-4">
+            <div class="flex items-center justify-between md:border-b md:border-stone-300 md:pb-4">
+                <div class="flex items-center gap-2 md:gap-3">
+                    <i class="fa-solid fa-envelope-open-text text-[#9A4141] text-lg md:text-2xl"></i>
+                    <h2 class="text-lg md:text-2xl font-bold text-[#2B2B2B]" style="font-family: 'Noto Serif TC', serif;">旅人來信與真心好評</h2>
+                </div>
+                <span class="text-xs md:text-sm text-stone-500 font-medium font-hand text-base">Traveler Letters</span>
+            </div>
+
+            <div class="marquee-container overflow-hidden w-full relative py-3 md:py-6">
+                <div id="reviews-marquee-track" class="animate-marquee-left gap-4 md:gap-6 flex"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER（手機版維持 3 欄並列，平板/桌機展開間距） -->
+    <footer class="bg-stone-200/70 border-t-2 border-stone-300 mt-8 md:mt-12 py-6 md:py-10">
+        <div class="max-w-7xl mx-auto px-3.5 md:px-6 lg:px-8">
+            <div class="grid grid-cols-12 gap-2 md:gap-8 items-start">
+                <!-- 左欄：品牌與聯絡資訊 -->
+                <div class="col-span-5 md:col-span-5 lg:col-span-4 space-y-1.5 md:space-y-3 min-w-0">
+                    <a href="index.html" class="flex items-center gap-1.5 md:gap-2">
+                        <i class="fa-solid fa-compass text-[#2B2B2B] text-sm md:text-xl flex-shrink-0"></i>
+                        <span class="text-sm md:text-2xl font-bold tracking-wider md:tracking-widest text-[#2B2B2B] uppercase truncate" style="font-family: 'Noto Serif TC', serif;">Wanderlust<span class="text-[#9A4141]">.</span></span>
+                    </a>
+                    <div class="text-[10px] md:text-sm text-stone-600 space-y-0.5 md:space-y-1 leading-tight md:leading-normal">
+                        <p class="truncate"><i class="fa-solid fa-location-dot w-3.5 md:w-5 text-stone-400"></i> 台北市中正區信義路二段100號</p>
+                        <p class="truncate"><i class="fa-solid fa-phone w-3.5 md:w-5 text-stone-400"></i> (02) 2345-6789</p>
+                        <p class="truncate"><i class="fa-solid fa-envelope w-3.5 md:w-5 text-stone-400"></i> service@wanderlust.com.tw</p>
+                    </div>
+                </div>
+
+                <!-- 中欄：Follow us 圓形邊框圖標 -->
+                <div class="col-span-3 md:col-span-3 lg:col-span-4 space-y-2 md:space-y-3 text-center">
+                    <span class="text-[10px] md:text-sm font-medium text-stone-500 uppercase tracking-wider block">follow us</span>
+                    <div class="flex justify-center items-center space-x-1.5 md:space-x-4">
+                        <a href="#" class="w-7 h-7 md:w-10 md:h-10 rounded-full border border-stone-400 text-stone-700 hover:bg-[#9A4141] hover:border-[#9A4141] hover:text-white flex items-center justify-center text-xs md:text-base transition"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-7 h-7 md:w-10 md:h-10 rounded-full border border-stone-400 text-stone-700 hover:bg-[#9A4141] hover:border-[#9A4141] hover:text-white flex items-center justify-center text-xs md:text-base transition"><i class="fa-brands fa-line"></i></a>
+                        <a href="#" class="w-7 h-7 md:w-10 md:h-10 rounded-full border border-stone-400 text-stone-700 hover:bg-[#9A4141] hover:border-[#9A4141] hover:text-white flex items-center justify-center text-xs md:text-base transition"><i class="fa-brands fa-facebook-f"></i></a>
+                    </div>
+                </div>
+
+                <!-- 右欄：雙 App 下載按鈕 -->
+                <div class="col-span-4 md:col-span-4 space-y-1.5 md:space-y-3 text-right">
+                    <span class="text-[10px] md:text-sm font-medium text-stone-500 uppercase tracking-wider block">download</span>
+                    <div class="flex flex-col lg:flex-row gap-1.5 md:gap-2.5 items-end lg:justify-end">
+                        <button class="flex items-center justify-center gap-1.5 md:gap-2.5 bg-[#2B2B2B] text-white px-2 py-1 md:px-3.5 md:py-2 hover:bg-[#9A4141] transition w-full max-w-[115px] md:max-w-[155px] shadow-xs cursor-pointer">
+                            <i class="fa-brands fa-apple text-sm md:text-xl w-4 md:w-5 text-center"></i>
+                            <div class="text-left leading-tight">
+                                <div class="text-[7px] md:text-[10px] font-mono uppercase">Download on</div>
+                                <div class="text-[10px] md:text-xs font-bold">App Store</div>
+                            </div>
+                        </button>
+                        <button class="flex items-center justify-center gap-1.5 md:gap-2.5 bg-[#2B2B2B] text-white px-2 py-1 md:px-3.5 md:py-2 hover:bg-[#9A4141] transition w-full max-w-[115px] md:max-w-[155px] shadow-xs cursor-pointer">
+                            <i class="fa-brands fa-google-play text-xs md:text-lg w-4 md:w-5 text-center"></i>
+                            <div class="text-left leading-tight">
+                                <div class="text-[7px] md:text-[10px] font-mono uppercase">GET IT ON</div>
+                                <div class="text-[10px] md:text-xs font-bold">Google Play</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-dashed border-stone-300 mt-5 md:mt-8 pt-3 md:pt-4 text-center text-xs md:text-sm text-stone-500">
+                © 2026 Wanderlust Travel Agency. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- 載入全站核心模組與世界地圖引擎 -->
+    <script src="auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+    <script>
+        // 手機版「一鍵領取」全部優惠券
+        function claimAllCoupons() {
+            if (typeof claimCoupon === 'function') {
+                claimCoupon('早鳥專屬折價券 NT$1,000', 'WANDER2026', 'btn-coupon-1');
+                claimCoupon('VIP 95折優惠碼', 'VIP95OFF', 'btn-coupon-2');
+                claimCoupon('日本上網卡免費券', 'JAPANSIM5D', 'btn-coupon-3');
+            }
+            const btnAll = document.getElementById('btn-claim-all');
+            if (btnAll) {
+                btnAll.textContent = '已全部領取 ✓';
+                btnAll.classList.remove('bg-stone-300', 'text-[#2B2B2B]');
+                btnAll.classList.add('bg-[#9A4141]', 'text-white');
+            }
+        }
+
+        // 1. 復古手帳風可滑動世界探索地圖
+        (function initInteractiveWorldMap() {
+            const TOUR_DESTINATIONS = [
+                { iso: 392, name: '日本', en: 'Japan', flag: '🇯🇵', query: '日本', coords: [138.25, 36.20], align: 'right', desc: '關西賞櫻、北海道雪景、東京與京都自由行' },
+                { iso: 410, name: '韓國', en: 'South Korea', flag: '🇰🇷', query: '韓國', coords: [127.76, 36.50], align: 'left', desc: '首爾潮流購物、釜山海景與韓系咖啡巡禮' },
+                { iso: 764, name: '泰國', en: 'Thailand', flag: '🇹🇭', query: '泰國', coords: [100.99, 15.87], align: 'right', desc: '曼谷高空酒吧、清邁慢活與泰式頂級 SPA' },
+                { iso: 360, name: '印尼・峇里島', en: 'Bali', flag: '🇮🇩', query: '峇里島', coords: [115.18, -8.40], align: 'right', desc: '烏布梯田泳池 Villa、海景渡假與浮潛體驗' },
+                { iso: 250, name: '法國', en: 'France', flag: '🇫🇷', query: '法國', coords: [2.21, 46.22], align: 'left', desc: '巴黎鐵塔景觀房、羅浮宮與普羅旺斯酒莊' },
+                { iso: 380, name: '義大利', en: 'Italy', flag: '🇮🇹', query: '義大利', coords: [12.56, 42.50], align: 'right', desc: '托斯卡尼米其林酒莊、威尼斯貢多拉與古蹟' },
+                { iso: 756, name: '瑞士', en: 'Switzerland', flag: '🇨🇭', query: '瑞士', coords: [8.22, 46.81], align: 'right', dense: true, desc: '少女峰雪山木屋、頭等景觀列車與湖光山色' },
+                { iso: 826, name: '英國', en: 'UK', flag: '🇬🇧', query: '英國', coords: [-2.00, 54.00], align: 'left', desc: '倫敦經典午茶、大英博物館與英倫文化漫步' },
+                { iso: 724, name: '西班牙', en: 'Spain', flag: '🇪🇸', query: '西班牙', coords: [-3.74, 40.46], align: 'left', desc: '巴塞隆納高第建築、海鮮燉飯與地中海遊輪' },
+                { iso: 528, name: '荷蘭', en: 'Netherlands', flag: '🇳🇱', query: '荷蘭', coords: [5.29, 52.13], align: 'right', dense: true, desc: '庫肯霍夫鬱金香花海、風車村與運河遊船' },
+                { iso: 352, name: '冰島', en: 'Iceland', flag: '🇮🇸', query: '冰島', coords: [-19.02, 64.96], align: 'right', desc: '極光玻璃屋、藍湖地熱溫泉與冰川奇景' },
+                { iso: 246, name: '芬蘭', en: 'Finland', flag: '🇫🇮', query: '芬蘭', coords: [25.74, 63.92], align: 'right', desc: '聖誕老人村、哈士奇雪橇與破冰船極地體驗' },
+                { iso: 818, name: '埃及', en: 'Egypt', flag: '🇪🇬', query: '埃及', coords: [30.80, 26.82], align: 'left', desc: '金字塔群、獅身人面像與五星尼羅河遊輪' },
+                { iso: 784, name: '杜拜', en: 'Dubai', flag: '🇦🇪', query: '杜拜', coords: [54.37, 24.45], align: 'right', desc: '沙漠衝沙體驗、哈里發塔景觀與奢華酒店' },
+                { iso: 404, name: '肯亞', en: 'Kenya', flag: '🇰🇪', query: '肯亞', coords: [37.90, -0.02], align: 'right', desc: '馬賽馬拉動物大遷徙、野奢帳篷與草原獵遊' },
+                { iso: 840, name: '美國', en: 'USA', flag: '🇺🇸', query: '美國', coords: [-98.57, 39.82], align: 'right', desc: '紐約百老匯都會之旅、夏威夷海島陽光渡假' },
+                { iso: 124, name: '加拿大', en: 'Canada', flag: '🇨🇦', query: '加拿大', coords: [-106.34, 56.13], align: 'right', desc: '班夫國家公園湖泊、洛磯山脈與楓葉大道' },
+                { iso: 36,  name: '澳洲', en: 'Australia', flag: '🇦🇺', query: '澳洲', coords: [133.77, -25.27], align: 'right', desc: '雪梨歌劇院、黃金海岸衝浪與藍山國家公園' }
+            ];
+
+            const destByIso = new Map(TOUR_DESTINATIONS.map(d => [d.iso, d]));
+
+            const REGION_VIEWS = {
+                world:    { center: [30, 22],   scale: 1 },
+                asia:     { center: [115, 22],  scale: 2.3 },
+                europe:   { center: [8, 48],    scale: 3.3 },
+                nordic:   { center: [8, 63],    scale: 3.3 },
+                americas: { center: [-115, 18], scale: 1.55 },
+                mea:      { center: [40, 12],   scale: 2.4 }
+            };
+
+            const wrapper = document.getElementById('world-map-wrapper');
+            const container = document.getElementById('wl-map-canvas');
+            if (!wrapper || !container || typeof d3 === 'undefined') return;
+
+            function isEnglishMode() {
+                const firstBtn = wrapper.querySelector('.map-region-btn');
+                if (firstBtn) {
+                    return !/[\u4e00-\u9fa5]/.test(firstBtn.textContent || '');
+                }
+                return (document.documentElement.lang || '').toLowerCase().startsWith('en');
+            }
+
+            const width = container.clientWidth || 1000;
+            const height = container.clientHeight || 420;
+            let currentZoomK = 1;
+            let currentSelectedDest = null;
+
+            const svg = d3.select('#wl-map-canvas')
+                .append('svg')
+                .attr('width', '100%')
+                .attr('height', '100%')
+                .attr('viewBox', `0 0 ${width} ${height}`)
+                .style('touch-action', 'none');
+
+            const mapLayer = svg.append('g');
+
+            const baseScale = Math.min(width / 5.2, height / 2.5);
+            const projection = d3.geoNaturalEarth1()
+                .scale(baseScale)
+                .translate([width / 2, height / 2 + 15]);
+
+            const pathGenerator = d3.geoPath().projection(projection);
+
+            const graticule = d3.geoGraticule10();
+            mapLayer.append('path')
+                .datum(graticule)
+                .attr('d', pathGenerator)
+                .attr('fill', 'none')
+                .attr('stroke', '#DFD3BE')
+                .attr('stroke-width', 0.7)
+                .attr('stroke-dasharray', '3,3');
+
+            function updateLabelVisibility(k) {
+                mapLayer.selectAll('.wl-pin-label')
+                    .style('opacity', d => (!d.dense || k >= 1.6) ? 1 : 0)
+                    .style('pointer-events', d => (!d.dense || k >= 1.6) ? 'auto' : 'none');
+            }
+
+            const zoom = d3.zoom()
+                .scaleExtent([1, 5.5])
+                .translateExtent([[-width * 0.25, -height * 0.25], [width * 1.25, height * 1.25]])
+                .on('zoom', (event) => {
+                    currentZoomK = event.transform.k;
+                    mapLayer.attr('transform', event.transform);
+                    mapLayer.selectAll('.wl-pin-group')
+                        .attr('transform', d => {
+                            const [x, y] = projection(d.coords);
+                            return `translate(${x}, ${y}) scale(${1 / Math.pow(currentZoomK, 0.55)})`;
+                        });
+                    updateLabelVisibility(currentZoomK);
+                });
+
+            svg.call(zoom);
+
+            function showCountryCard(dest) {
+                const card = document.getElementById('map-country-card');
+                if (!card) return;
+                currentSelectedDest = dest;
+                const isEn = isEnglishMode();
+                document.getElementById('map-card-flag').textContent = dest.flag;
+                document.getElementById('map-card-name').textContent = isEn ? dest.en : dest.name;
+                document.getElementById('map-card-en').textContent = dest.en.toUpperCase();
+                document.getElementById('map-card-desc').textContent = dest.desc;
+                document.getElementById('map-card-link').href = `allsearch.html?query=${encodeURIComponent(dest.query)}`;
+                card.classList.remove('hidden');
+
+                mapLayer.selectAll('.wl-pin-label')
+                    .filter(d => d.iso === dest.iso)
+                    .style('opacity', 1);
+            }
+
+            window.closeMapCountryCard = function() {
+                currentSelectedDest = null;
+                document.getElementById('map-country-card')?.classList.add('hidden');
+                updateLabelVisibility(currentZoomK);
+            };
+
+            function syncMapLanguageAndBoxes() {
+                const isEn = isEnglishMode();
+                mapLayer.selectAll('.wl-pin-group').each(function(d) {
+                    const group = d3.select(this);
+                    const textEl = group.select('text').node();
+                    const rectEl = group.select('rect').node();
+                    if (!textEl || !rectEl) return;
+
+                    const targetText = isEn ? d.en : d.name;
+                    if (textEl.textContent !== targetText) {
+                        textEl.textContent = targetText;
+                    }
+
+                    if (typeof textEl.getBBox === 'function') {
+                        const bbox = textEl.getBBox();
+                        if (bbox.width > 0) {
+                            const boxWidth = bbox.width + 13;
+                            if (d.align === 'left') {
+                                rectEl.setAttribute('x', -(boxWidth + 6));
+                                rectEl.setAttribute('width', boxWidth);
+                                textEl.setAttribute('x', -(bbox.width + 12.5));
+                            } else {
+                                rectEl.setAttribute('x', 6);
+                                rectEl.setAttribute('width', boxWidth);
+                                textEl.setAttribute('x', 12.5);
+                            }
+                        }
+                    }
+                });
+
+                if (currentSelectedDest) {
+                    const cardNameEl = document.getElementById('map-card-name');
+                    const expectedCardName = isEn ? currentSelectedDest.en : currentSelectedDest.name;
+                    if (cardNameEl && cardNameEl.textContent !== expectedCardName) {
+                        cardNameEl.textContent = expectedCardName;
+                    }
+                }
+            }
+
+            const langSyncObserver = new MutationObserver(() => {
+                langSyncObserver.disconnect();
+                syncMapLanguageAndBoxes();
+                langSyncObserver.observe(wrapper, { characterData: true, childList: true, subtree: true });
+            });
+            langSyncObserver.observe(wrapper, { characterData: true, childList: true, subtree: true });
+
+            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+                .then(res => res.json())
+                .then(worldData => {
+                    const countries = topojson.feature(worldData, worldData.objects.countries).features
+                        .filter(f => Number(f.id) !== 10);
+
+                    mapLayer.selectAll('.wl-country')
+                        .data(countries)
+                        .enter()
+                        .append('path')
+                        .attr('class', 'wl-country')
+                        .attr('d', pathGenerator)
+                        .attr('fill', d => destByIso.has(Number(d.id)) ? '#E2A99B' : '#E5DEC9')
+                        .attr('stroke', '#FAF6EE')
+                        .attr('stroke-width', 0.8)
+                        .style('cursor', d => destByIso.has(Number(d.id)) ? 'pointer' : 'grab')
+                        .style('transition', 'fill 0.2s ease')
+                        .on('mouseenter', function(event, d) {
+                            const dest = destByIso.get(Number(d.id));
+                            if (dest) {
+                                d3.select(this).attr('fill', '#9A4141');
+                                showCountryCard(dest);
+                            }
+                        })
+                        .on('mouseleave', function(event, d) {
+                            const dest = destByIso.get(Number(d.id));
+                            if (dest) {
+                                d3.select(this).attr('fill', '#E2A99B');
+                                updateLabelVisibility(currentZoomK);
+                            }
+                        })
+                        .on('click', function(event, d) {
+                            const dest = destByIso.get(Number(d.id));
+                            if (dest) {
+                                event.stopPropagation();
+                                window.location.href = `allsearch.html?query=${encodeURIComponent(dest.query)}`;
+                            }
+                        });
+
+                    const pins = mapLayer.selectAll('.wl-pin-group')
+                        .data(TOUR_DESTINATIONS)
+                        .enter()
+                        .append('g')
+                        .attr('class', 'wl-pin-group')
+                        .attr('transform', d => {
+                            const [x, y] = projection(d.coords);
+                            return `translate(${x}, ${y})`;
+                        })
+                        .style('cursor', 'pointer')
+                        .on('mouseenter', function(event, d) {
+                            showCountryCard(d);
+                        })
+                        .on('mouseleave', function() {
+                            updateLabelVisibility(currentZoomK);
+                        })
+                        .on('click', function(event, d) {
+                            event.stopPropagation();
+                            const isTouch = window.matchMedia('(pointer: coarse)').matches;
+                            const card = document.getElementById('map-country-card');
+                            const currentName = document.getElementById('map-card-name')?.textContent;
+                            const activeLabel = isEnglishMode() ? d.en : d.name;
+                            if (isTouch && (card.classList.contains('hidden') || currentName !== activeLabel)) {
+                                showCountryCard(d);
+                            } else {
+                                window.location.href = `allsearch.html?query=${encodeURIComponent(dest.query)}`;
+                            }
+                        });
+
+                    pins.append('circle')
+                        .attr('r', 6)
+                        .attr('fill', '#9A4141')
+                        .attr('fill-opacity', 0.25);
+
+                    pins.append('circle')
+                        .attr('r', 3.5)
+                        .attr('fill', '#9A4141')
+                        .attr('stroke', '#FFFFFF')
+                        .attr('stroke-width', 1.2);
+
+                    const labelGroup = pins.append('g')
+                        .attr('class', 'wl-pin-label')
+                        .style('transition', 'opacity 0.2s ease');
+
+                    labelGroup.append('rect')
+                        .attr('x', d => d.align === 'left' ? -(d.name.length * 11 + 19) : 6)
+                        .attr('y', -8)
+                        .attr('rx', 2)
+                        .attr('width', d => d.name.length * 11 + 13)
+                        .attr('height', 15)
+                        .attr('fill', '#FAF6EE')
+                        .attr('fill-opacity', 0.94)
+                        .attr('stroke', '#9A4141')
+                        .attr('stroke-width', 0.6);
+
+                    labelGroup.append('text')
+                        .attr('x', d => d.align === 'left' ? -(d.name.length * 11 + 12.5) : 12.5)
+                        .attr('y', 2.5)
+                        .text(d => isEnglishMode() ? d.en : d.name)
+                        .attr('font-size', '9.5px')
+                        .attr('font-weight', '700')
+                        .attr('fill', '#2B2B2B')
+                        .style('font-family', "'Noto Serif TC', 'Inter', sans-serif");
+
+                    langSyncObserver.disconnect();
+                    syncMapLanguageAndBoxes();
+                    langSyncObserver.observe(wrapper, { characterData: true, childList: true, subtree: true });
+                    updateLabelVisibility(currentZoomK);
+                });
+
+            window.flyToRegion = function(regionKey) {
+                closeMapCountryCard();
+                const view = REGION_VIEWS[regionKey] || REGION_VIEWS.world;
+                const [tx, ty] = projection(view.center);
+                const transform = d3.zoomIdentity
+                    .translate(width / 2, height / 2)
+                    .scale(view.scale)
+                    .translate(-tx, -ty);
+
+                svg.transition()
+                    .duration(750)
+                    .ease(d3.easeCubicInOut)
+                    .call(zoom.transform, transform);
+
+                document.querySelectorAll('.map-region-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-region') === regionKey;
+                    btn.className = active
+                        ? 'map-region-btn px-2.5 py-1 text-[11px] md:text-xs font-medium bg-[#9A4141] text-white border border-[#9A4141] shadow-2xs transition cursor-pointer whitespace-nowrap flex-shrink-0'
+                        : 'map-region-btn px-2.5 py-1 text-[11px] md:text-xs font-medium bg-white hover:bg-[#9A4141] text-[#2B2B2B] hover:text-white border border-stone-300 shadow-2xs transition cursor-pointer whitespace-nowrap flex-shrink-0';
+                });
+            };
+
+            window.zoomMapBy = function(factor) {
+                svg.transition().duration(300).call(zoom.scaleBy, factor);
+            };
+        })();
+
+        // 2. Seasonal Carousel Logic (當季推薦行程輪播)
+        const seasonalSlides = document.querySelectorAll('.seasonal-slide');
+        const seasonalDots = document.querySelectorAll('.seasonal-dot');
+        let currentSeasonal = 0;
+
+        function showSeasonalSlide(index) {
+            seasonalSlides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+                if (seasonalDots[i]) {
+                    seasonalDots[i].className = i === index ? 'seasonal-dot w-2 h-2 md:w-2.5 md:h-2.5 bg-[#9A4141] rounded-full cursor-pointer' : 'seasonal-dot w-2 h-2 md:w-2.5 md:h-2.5 bg-stone-300 hover:bg-stone-400 rounded-full cursor-pointer transition';
+                }
+            });
+            currentSeasonal = index;
+        }
+
+        document.getElementById('seasonal-next')?.addEventListener('click', () => showSeasonalSlide((currentSeasonal + 1) % seasonalSlides.length));
+        document.getElementById('seasonal-prev')?.addEventListener('click', () => showSeasonalSlide((currentSeasonal - 1 + seasonalSlides.length) % seasonalSlides.length));
+        seasonalDots.forEach((dot, index) => dot.addEventListener('click', () => showSeasonalSlide(index)));
+        setInterval(() => showSeasonalSlide((currentSeasonal + 1) % seasonalSlides.length), 4000);
+
+        // 3. 旅人來信與真心好評跑馬燈
+        function initReviewsMarquee() {
+            const track = document.getElementById('reviews-marquee-track');
+            if (!track) return;
+
+            const defaultReviews = [
+                { userName: '陳小姐 (台北)', title: '日本關西賞櫻5日', rating: 5, comment: '這次帶家人參加關西櫻花團，行程時間拿捏得非常好，導遊也很貼心照顧長輩！入住的溫泉飯店餐點真的讚。', date: '2026/03' },
+                { userName: '林先生 (科技公司)', title: '夏威夷客製包團7日', rating: 5, comment: '公司員旅請 Wanderlust 客製包團去夏威夷，晚宴跟包機安排得超級無懈可擊，全公司同仁都讚不絕口！', date: '2026/02' },
+                { userName: '張小姐 (台中)', title: '冰島極光夢幻探索8日', rating: 5, comment: '極光團真的看到了超震撼的綠光！玻璃屋住得舒服，小編跟線上客服在出發前的問答回應也很迅速。', date: '2026/01' }
+            ];
+
+            const userReviews = JSON.parse(localStorage.getItem('homepage_reviews') || '[]');
+            const allReviews = [...userReviews, ...defaultReviews];
+
+            let cardsHTML = '';
+            allReviews.forEach(rev => {
+                const stars = '★'.repeat(rev.rating || 5);
+                cardsHTML += `
+                    <div class="w-60 md:w-80 lg:w-96 h-56 md:h-64 flex-shrink-0 relative group">
+                        <div class="envelope-pocket w-full h-full border border-stone-300 p-1.5 md:p-2 relative shadow-xs">
+                            <div class="letter-paper-ruled w-full h-full border border-stone-300 p-3 md:p-4 shadow-md flex flex-col justify-between relative z-10 transition-transform duration-300 group-hover:-translate-y-3">
+                                <div class="flex items-start justify-between border-b border-dashed border-stone-300 pb-1.5 md:pb-2">
+                                    <div class="space-y-0.5">
+                                        <div class="text-amber-500 text-xs md:text-sm font-bold">${stars}</div>
+                                        <div class="text-[9px] md:text-[10px] font-mono text-stone-400">AIR MAIL • ${rev.date}</div>
+                                    </div>
+                                    <div class="relative w-8 h-10 md:w-9 md:h-11 border border-dashed border-[#9A4141] bg-[#FAF6EE] p-0.5 flex flex-col items-center justify-center text-center shadow-xs">
+                                        <i class="fa-solid fa-plane text-[#9A4141] text-[10px] md:text-xs"></i>
+                                        <span class="text-[7px] md:text-[8px] font-mono text-stone-500 uppercase mt-0.5">POST</span>
+                                        <div class="absolute -bottom-1 -left-2 w-6 h-6 md:w-7 md:h-7 rounded-full border border-[#9A4141] text-[#9A4141] opacity-75 flex items-center justify-center text-[7px] md:text-[8px] font-mono rotate-12">
+                                            PASSED
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p class="text-xs md:text-sm text-stone-700 leading-relaxed italic line-clamp-3 font-serif my-1">
+                                    「${rev.comment}」
+                                </p>
+
+                                <div class="flex items-center justify-between pt-1.5 md:pt-2 border-t border-dashed border-stone-300">
+                                    <div class="min-w-0 pr-2">
+                                        <div class="text-sm md:text-base font-bold text-[#2B2B2B] truncate">${rev.userName}</div>
+                                        <div class="text-[11px] md:text-xs text-[#9A4141] font-medium truncate">參加：${rev.title}</div>
+                                    </div>
+                                    <div class="w-6 h-6 md:w-7 md:h-7 rounded-full border border-dashed border-[#9A4141] text-[#9A4141] bg-[#FAF6EE] flex items-center justify-center font-bold text-[10px] md:text-xs font-mono rotate-6 flex-shrink-0">
+                                        ${rev.userName.charAt(0).toUpperCase()}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            track.innerHTML = cardsHTML + cardsHTML;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+    initReviewsMarquee();
+    // 即時監聽 Firestore reviews 集合，有新評價自動更新首頁跑馬燈
+    setTimeout(() => {
+        if (window.FirebaseBridge?.listenPublicReviews) {
+            window.FirebaseBridge.listenPublicReviews((cloudReviews) => {
+                if (cloudReviews && cloudReviews.length > 0) {
+                    localStorage.setItem('homepage_reviews', JSON.stringify(cloudReviews));
+                    initReviewsMarquee();
+                }
+            });
+        }
+    }, 500);
+});
+    </script>
+</body>
+
+</html>

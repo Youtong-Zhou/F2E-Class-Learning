@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+
+<head>
+    <script src="i18n.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderlust Travel - 旅人手札</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter, Noto Sans TC, Noto Serif TC, Caveat -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coral: { 50: '#F7ECEB', 100: '#E8CECD', 300: '#E2A99B', 600: '#9A4141', 700: '#7D3333' },
+                        teal: { 50: '#F3F7F8', 100: '#D8E4E7', 200: '#C2DCDE', 600: '#436B75', 700: '#2C4A52' },
+                        dark: '#2B2B2B',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                        serif: ['Noto Serif TC', 'serif'],
+                        hand: ['Caveat', 'cursive']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .journal-book-card {
+            box-shadow:
+                4px 4px 0px #F5F2EB,
+                5px 5px 0px #D6D3D1,
+                8px 8px 0px #EAE5D9,
+                9px 9px 0px #C7C2B8,
+                0 10px 20px -5px rgba(43, 43, 43, 0.12);
+        }
+        .journal-book-card:hover {
+            box-shadow:
+                5px 6px 0px #F5F2EB,
+                6px 7px 0px #9A4141,
+                9px 10px 0px #EAE5D9,
+                10px 11px 0px #9A4141,
+                0 16px 28px -6px rgba(154, 65, 65, 0.22);
+        }
+        .lined-paper {
+            background-image: linear-gradient(transparent 31px, #E7E5E4 32px);
+            background-size: 100% 32px;
+            line-height: 32px;
+        }
+    </style>
+</head>
+
+<body class="bg-[#FAF6EE] text-[#2B2B2B] flex flex-col min-h-screen">
+
+    <!-- HEADER (由 auth.js 動態渲染) -->
+    <div id="header-container"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="w-full max-w-[95%] xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-10 space-y-6 md:space-y-10 flex-grow">
+
+        <!-- 手帳雜誌風頁首橫幅 -->
+        <section class="bg-white border-2 border-stone-300 rounded-xl p-5 sm:p-8 lg:p-10 shadow-sm relative mt-1 md:mt-2">
+            <div class="hidden sm:block absolute -top-3.5 left-10 w-28 h-7 bg-amber-100/90 border border-amber-300/70 -rotate-2 shadow-2xs pointer-events-none z-10"></div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 md:gap-6">
+                <div class="space-y-1.5 md:space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 bg-[#9A4141]/10 text-[#9A4141] border border-[#9A4141]/30 px-2.5 py-0.5 md:px-3 md:py-1 text-[11px] md:text-xs font-mono font-bold tracking-wider uppercase">
+                        <i class="fa-solid fa-book-open"></i> TRAVELER'S SCRAPBOOK
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold font-serif text-[#2B2B2B]" style="font-family: 'Noto Serif TC', serif;">
+                        旅人手札｜寄自世界各地的漫遊故事
+                    </h1>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        依照國家翻閱各地旅人的真實足跡與私房照片，點開每一冊精裝手札，感受字裡行間的風景與溫度。
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 flex-shrink-0">
+                    <button type="button" onclick="goToWriteJournal()"
+                        class="w-full sm:w-auto justify-center px-5 py-2.5 md:py-3 bg-[#9A4141] hover:bg-[#7D3333] text-white text-xs sm:text-sm font-mono font-bold transition shadow-sm cursor-pointer flex items-center gap-2">
+                        <i class="fa-solid fa-pen-nib"></i> 撰寫我的旅行日誌
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 依「國家」分類與搜尋工具列 (手機版置中排列國家按鈕，桌機版保留搜尋與排序) -->
+        <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 md:border-b-2 md:border-dashed md:border-stone-300 pb-1 md:pb-5">
+            <div class="flex flex-wrap justify-center lg:justify-start items-center gap-1.5 sm:gap-2" id="country-filters">
+                <button type="button" onclick="setCountryFilter('all')" data-country="all"
+                    class="country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-bold bg-[#9A4141] text-white border border-[#9A4141] transition cursor-pointer">
+                    全部國家
+                </button>
+                <button type="button" onclick="setCountryFilter('日本')" data-country="日本"
+                    class="country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-medium bg-white text-stone-700 border border-stone-300 hover:border-[#9A4141] hover:text-[#9A4141] transition cursor-pointer">
+                    日本
+                </button>
+                <button type="button" onclick="setCountryFilter('韓國')" data-country="韓國"
+                    class="country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-medium bg-white text-stone-700 border border-stone-300 hover:border-[#9A4141] hover:text-[#9A4141] transition cursor-pointer">
+                    韓國
+                </button>
+                <button type="button" onclick="setCountryFilter('印尼')" data-country="印尼"
+                    class="country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-medium bg-white text-stone-700 border border-stone-300 hover:border-[#9A4141] hover:text-[#9A4141] transition cursor-pointer">
+                    印尼
+                </button>
+                <button type="button" onclick="setCountryFilter('泰國')" data-country="泰國"
+                    class="country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-medium bg-white text-stone-700 border border-stone-300 hover:border-[#9A4141] hover:text-[#9A4141] transition cursor-pointer">
+                    泰國
+                </button>
+                <button type="button" onclick="setCountryFilter('瑞士')" data-country="瑞士"
+                    class="country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-medium bg-white text-stone-700 border border-stone-300 hover:border-[#9A4141] hover:text-[#9A4141] transition cursor-pointer">
+                    瑞士
+                </button>
+                <button type="button" onclick="setCountryFilter('法國')" data-country="法國"
+                    class="country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-medium bg-white text-stone-700 border border-stone-300 hover:border-[#9A4141] hover:text-[#9A4141] transition cursor-pointer">
+                    法國
+                </button>
+                <button type="button" onclick="setCountryFilter('埃及')" data-country="埃及"
+                    class="country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-medium bg-white text-stone-700 border border-stone-300 hover:border-[#9A4141] hover:text-[#9A4141] transition cursor-pointer">
+                    埃及
+                </button>
+                <button type="button" onclick="setCountryFilter('其他')" data-country="其他"
+                    class="country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-medium bg-white text-stone-700 border border-stone-300 hover:border-[#9A4141] hover:text-[#9A4141] transition cursor-pointer">
+                    其他
+                </button>
+            </div>
+
+            <div class="hidden md:flex flex-wrap items-center gap-3">
+                <div class="relative flex-grow sm:flex-grow-0">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+                    <input type="text" id="notes-search-input" oninput="renderNotesGrid()" placeholder="搜尋景點、#主題標籤或作者..."
+                        class="w-full sm:w-60 pl-8 pr-3 py-1.5 bg-white border border-stone-300 text-xs focus:outline-none focus:border-[#9A4141]">
+                </div>
+                <select id="notes-sort-select" onchange="renderNotesGrid()"
+                    class="px-3 py-1.5 bg-white border border-stone-300 text-xs font-mono text-stone-700 focus:outline-none focus:border-[#9A4141] cursor-pointer">
+                    <option value="newest">最新發布</option>
+                    <option value="popular">最多人喜歡</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- 無搜尋結果提示 -->
+        <div id="notes-empty-state" class="hidden bg-white border-2 border-stone-300 rounded-xl p-10 md:p-12 text-center space-y-3">
+            <i class="fa-regular fa-compass text-4xl text-stone-300"></i>
+            <h3 class="text-base md:text-lg font-bold font-serif text-stone-700" style="font-family: 'Noto Serif TC', serif;">找不到符合條件的旅人手札</h3>
+            <p class="text-xs text-stone-400 font-mono">試試其他國家或主題標籤關鍵字，或點選下方按鈕查看所有公開手札</p>
+            <button type="button" onclick="resetNotesFilter()"
+                class="mt-2 px-5 py-2 bg-[#9A4141] hover:bg-[#7D3333] text-white text-xs font-mono font-bold transition cursor-pointer">
+                顯示全部國家手札
+            </button>
+        </div>
+
+        <!-- 旅人手札「精裝書本造型」網格 -->
+        <section id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-9 pt-1 md:pt-2"></section>
+
+    </main>
+
+    <!-- FOOTER (全站統一版：聯絡資訊 + 圓形 Follow Us + App Store & Google Play 雙按鈕) -->
+    <footer class="bg-stone-200/60 border-t-2 border-stone-300 mt-10 md:mt-12 py-8 md:py-10">
+        <div class="w-full max-w-[95%] xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-start">
+                <div class="space-y-2.5 md:space-y-3">
+                    <a href="index.html" class="flex items-center gap-2">
+                        <i class="fa-solid fa-compass text-journal-ink text-lg md:text-xl"></i>
+                        <span class="text-xl md:text-2xl font-bold font-journal-serif tracking-widest text-journal-ink uppercase">Wanderlust<span class="text-journal-primary">.</span></span>
+                    </a>
+                    <div class="text-xs md:text-sm text-stone-600 space-y-1">
+                        <p><i class="fa-solid fa-location-dot w-5 text-stone-400"></i> address: 台北市中正區信義路二段 100 號 8 樓</p>
+                        <p><i class="fa-solid fa-phone w-5 text-stone-400"></i> phone: (02) 2345-6789</p>
+                        <p><i class="fa-solid fa-envelope w-5 text-stone-400"></i> gmail: service@wanderlust.com.tw</p>
+                    </div>
+                </div>
+
+                <!-- Follow us 圓形邊框圖標 -->
+                <div class="space-y-2.5 md:space-y-3 md:text-center">
+                    <span class="text-xs md:text-sm font-medium text-stone-500 uppercase tracking-wider block">follow us</span>
+                    <div class="flex md:justify-center items-center space-x-4">
+                        <a href="#" class="social-circle-btn"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="social-circle-btn"><i class="fa-brands fa-line"></i></a>
+                        <a href="#" class="social-circle-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    </div>
+                </div>
+
+                <!-- 雙 App 下載按鈕 (App Store + Google Play) -->
+                <div class="space-y-2.5 md:space-y-3 md:text-right">
+                    <span class="text-xs md:text-sm font-medium text-stone-500 uppercase tracking-wider block">download</span>
+                    <div class="flex flex-row md:flex-col lg:flex-row gap-2.5 md:justify-end">
+                        <button class="btn-journal-dark flex items-center justify-center gap-2.5 px-3.5 py-2 flex-1 sm:flex-none shadow-xs">
+                            <i class="fa-brands fa-apple text-xl w-5 text-center"></i>
+                            <div class="text-left leading-tight">
+                                <div class="text-[10px] font-mono uppercase tracking-wider">Download on</div>
+                                <div class="text-xs font-bold">App Store</div>
+                            </div>
+                        </button>
+                        <button class="btn-journal-dark flex items-center justify-center gap-2.5 px-3.5 py-2 flex-1 sm:flex-none shadow-xs">
+                            <i class="fa-brands fa-google-play text-lg w-5 text-center"></i>
+                            <div class="text-left leading-tight">
+                                <div class="text-[10px] font-mono uppercase tracking-wider">GET IT ON</div>
+                                <div class="text-xs font-bold">Google Play</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-dashed border-stone-300 mt-6 md:mt-8 pt-4 text-center text-xs md:text-sm text-stone-500">
+                © 2026 Wanderlust Travel Agency. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- 📖 手札「攤開書本雙頁」閱讀與留言互動 Modal -->
+    <div id="note-detail-modal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-[10001] hidden items-center justify-center p-2 sm:p-5 overflow-y-auto">
+        <div class="bg-[#7D3333] p-2 sm:p-3 rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl relative my-auto border-2 border-[#5C2323]">
+
+            <button type="button" onclick="closeNoteDetailModal()"
+                class="absolute top-4 right-4 z-30 w-9 h-9 bg-white/95 hover:bg-[#9A4141] hover:text-white text-stone-700 border border-stone-300 rounded-full flex items-center justify-center shadow-md transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+
+            <div class="bg-[#FAF6EE] rounded-xl overflow-y-auto flex-grow grid grid-cols-1 lg:grid-cols-12 relative shadow-inner">
+
+                <!-- 中央書溝立體陰影 -->
+                <div class="hidden lg:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-8 bg-gradient-to-r from-transparent via-stone-400/25 to-transparent pointer-events-none z-20"></div>
+                <div class="hidden lg:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-stone-300/80 pointer-events-none z-20"></div>
+
+                <!-- 【左頁】：純淨封面照片、數日旅程區間、書名與主題標籤 -->
+                <div class="lg:col-span-6 p-6 sm:p-8 lg:pr-10 border-b-2 lg:border-b-0 border-dashed border-stone-300 flex flex-col justify-between space-y-6 bg-[#F7F2E7]">
+                    <div class="space-y-5">
+                        <div class="flex items-center justify-between text-[11px] font-mono text-stone-400 border-b border-stone-300 pb-2">
+                            <span>WANDERLUST FIELD JOURNAL</span>
+                            <span id="detail-vol-no">VOL. 01</span>
+                        </div>
+
+                        <div class="bg-white p-3 pb-4 border border-stone-300 shadow-md -rotate-1 mt-2">
+                            <div class="h-56 sm:h-64 bg-stone-100 overflow-hidden">
+                                <img id="detail-cover" src="" alt="Cover" class="w-full h-full object-cover">
+                            </div>
+                            <div class="pt-3 px-1 flex items-center justify-between gap-2">
+                                <span id="detail-destination" class="text-xs font-mono font-bold text-[#9A4141] truncate">
+                                    <i class="fa-solid fa-location-dot mr-1"></i>目的地
+                                </span>
+                                <span id="detail-travel-date" class="font-mono text-xs text-stone-500 flex-shrink-0">2026-10-01 ~ 2026-10-05</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-1">
+                            <h2 id="detail-title" class="text-xl sm:text-2xl font-bold font-serif text-[#2B2B2B] leading-snug" style="font-family: 'Noto Serif TC', serif;">
+                                手札標題
+                            </h2>
+                            <div id="detail-tags" class="flex flex-wrap gap-1.5 pt-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-dashed border-stone-300 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div id="detail-author-avatar" class="w-9 h-9 rounded-full bg-[#436B75] text-white font-bold flex items-center justify-center text-sm font-serif shadow-2xs">
+                                W
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-mono text-stone-400 uppercase">WRITTEN BY</div>
+                                <div id="detail-author-name" class="text-sm font-bold text-[#2B2B2B]">作者名稱</div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="detail-like-btn" onclick="toggleDetailLike()"
+                            class="px-4 py-2 bg-white hover:bg-rose-50 border border-stone-300 text-xs font-mono font-bold text-stone-700 transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
+                            <i id="detail-like-icon" class="fa-regular fa-heart text-[#9A4141]"></i>
+                            <span id="detail-like-count">0</span> 人喜歡
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 【右頁】：圖文穿插正文 + 作者拖曳放置的手帳內頁裝飾 + 旅人留言 -->
+                <div class="lg:col-span-6 p-6 sm:p-8 lg:pl-10 flex flex-col justify-between space-y-6 bg-[#FAF6EE]">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between text-[11px] font-mono text-stone-400 border-b border-stone-300 pb-2">
+                            <span>NOTES & PHOTOGRAPHS</span>
+                            <span>PAGE 02</span>
+                        </div>
+
+                        <div class="relative min-h-[260px]">
+                            <div id="detail-blocks-container" class="space-y-5 relative z-10"></div>
+                            <div id="detail-placed-stickers-layer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-5 border-t-2 border-dashed border-stone-300 space-y-3.5">
+                        <h3 class="text-sm font-bold font-serif text-[#2B2B2B] flex items-center gap-2" style="font-family: 'Noto Serif TC', serif;">
+                            <i class="fa-regular fa-comments text-[#9A4141]"></i>
+                            旅人書頁留言 (<span id="detail-comment-count">0</span>)
+                        </h3>
+
+                        <form onsubmit="submitNoteComment(event)" class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="new-comment-input" required placeholder="在書頁角落留下你的回應..."
+                                class="flex-grow px-3.5 py-2 bg-white border border-stone-300 text-xs focus:outline-none focus:border-[#9A4141]">
+                            <button type="submit"
+                                class="px-4 py-2 bg-[#9A4141] hover:bg-[#7D3333] text-white text-xs font-mono font-bold transition cursor-pointer flex-shrink-0">
+                                寫下留言
+                            </button>
+                        </form>
+
+                        <div id="detail-comments-list" class="space-y-2.5 max-h-48 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        const JOURNALS_STORAGE_KEY = 'wanderlust_journals';
+        const LIKED_NOTES_KEY = 'wanderlust_liked_notes';
+
+        function escapeHTML(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function hexToRgba(hex, alpha = 0.12) {
+            const clean = (hex || '#9A4141').replace('#', '');
+            if (clean.length !== 6) return `rgba(154, 65, 65, ${alpha})`;
+            const r = parseInt(clean.substring(0, 2), 16);
+            const g = parseInt(clean.substring(2, 4), 16);
+            const b = parseInt(clean.substring(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        // 與 my-journal.html 完全同步的貼紙渲染引擎
+        const STICKER_DEFINITIONS = {
+            'hw-script': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    const txt = escapeHTML(opts.customText || 'Wanderlust.');
+                    return `<span class="font-hand text-3xl font-bold tracking-wide drop-shadow-2xs" style="color: ${color};">${txt}</span>`;
+                }
+            },
+            'hw-underline': {
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    const txt = escapeHTML(opts.customText || 'Bon Voyage!');
+                    return `<span class="font-hand text-2xl font-bold px-1.5 border-b-2 border-dashed" style="color: ${color}; border-color: ${color};">${txt}</span>`;
+                }
+            },
+            'hw-highlight': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    const txt = escapeHTML(opts.customText || 'Collect Moments');
+                    return `<span class="font-hand text-2xl font-bold px-2.5 py-0.5 rounded-xs" style="color: ${color}; background-color: ${hexToRgba(color, 0.16)};">${txt}</span>`;
+                }
+            },
+            'hw-pill': {
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    const txt = escapeHTML(opts.customText || 'Day 01 ✦');
+                    return `<span class="font-hand text-2xl font-bold px-3 py-0.5 rounded-full border-2 bg-white/95 shadow-2xs" style="color: ${color}; border-color: ${color};">${txt}</span>`;
+                }
+            },
+            'hw-stampbox': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    const txt = escapeHTML(opts.customText || 'Best Trip Ever');
+                    return `<span class="font-hand text-2xl font-bold px-2.5 py-0.5 border-y-2 bg-white/90" style="color: ${color}; border-color: ${color};">${txt}</span>`;
+                }
+            },
+            'hw-heart': {
+                render: (opts) => {
+                    const color = opts.color || '#BE185D';
+                    const txt = escapeHTML(opts.customText || 'Sweet Memory');
+                    return `<span class="font-hand text-3xl font-bold" style="color: ${color};">${txt} ♥</span>`;
+                }
+            },
+            'ul-wavy': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<svg width="160" height="16" viewBox="0 0 160 16" fill="none"><path d="M2 10C15 3 28 15 41 9C54 3 67 15 80 9C93 3 106 15 119 9C132 3 145 15 158 9" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+                }
+            },
+            'ul-brush': {
+                render: (opts) => {
+                    const color = opts.color || '#D97706';
+                    return `<div class="w-40 h-3.5 rounded-xs -rotate-1" style="background-color: ${hexToRgba(color, 0.35)};"></div>`;
+                }
+            },
+            'ul-double': {
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<svg width="160" height="14" viewBox="0 0 160 14" fill="none"><path d="M2 5H158" stroke="${color}" stroke-width="2" stroke-linecap="round"/><path d="M12 10H148" stroke="${color}" stroke-width="1.3" stroke-dasharray="4 3"/></svg>`;
+                }
+            },
+            'ul-heartline': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<svg width="150" height="22" viewBox="0 0 150 22" fill="none"><path d="M2 14H58C64 14 66 5 72 5C76 5 77 10 75 13C73 10 74 5 78 5C84 5 86 14 92 14H148" stroke="${color}" stroke-width="2" stroke-linecap="round"/></svg>`;
+                }
+            },
+            'ul-sparkle': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<div class="font-mono text-xs tracking-[0.25em] font-bold" style="color: ${color};">✦ ─── ★ ─── ✦</div>`;
+                }
+            },
+            'ul-arrow': {
+                render: (opts) => {
+                    const color = opts.color || '#436B75';
+                    return `<svg width="115" height="24" viewBox="0 0 115 24" fill="none"><path d="M4 16C35 6 72 6 106 14M106 14L96 8M106 14L97 19" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+                }
+            },
+            'lm-fuji': {
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M4 36L24 8H40L60 36H4Z" fill="${color}"/><path d="M24 8L32 18L40 8H24Z" fill="#FFFFFF"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">JAPAN・MT.FUJI</span></div>`;
+                }
+            },
+            'lm-torii': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M8 8H56V12H8V8ZM14 16H50V19H14V16ZM20 12H24V36H20V12ZM40 12H44V36H40V12Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">KYOTO TORII</span></div>`;
+                }
+            },
+            'lm-seoul': {
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M32 3V13M24 13H40V18H24V13ZM29 18H35V34H29V18ZM18 34H46V37H18V34Z" stroke="${color}" stroke-width="2" fill="${hexToRgba(color, 0.25)}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">KOREA・SEOUL</span></div>`;
+                }
+            },
+            'lm-bali': {
+                render: (opts) => {
+                    const color = opts.color || '#B45309';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M12 36L24 8H28V36H12ZM52 36L40 8H36V36H52Z" fill="${color}"/><circle cx="32" cy="24" r="3" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">INDONESIA・BALI</span></div>`;
+                }
+            },
+            'lm-thai': {
+                render: (opts) => {
+                    const color = opts.color || '#D97706';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M32 4L26 18H38L32 4ZM22 19H42L46 28H18L22 19ZM14 29H50V36H14V29Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">THAILAND・WAT</span></div>`;
+                }
+            },
+            'lm-swiss': {
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M6 36L22 12L32 24L44 8L58 36H6Z" fill="${color}"/><path d="M44 8L39 16L44 14L49 16L44 8Z" fill="#FFFFFF"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">SWISS ALPS</span></div>`;
+                }
+            },
+            'lm-france': {
+                render: (opts) => {
+                    const color = opts.color || '#2B2B2B';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M32 4L26 24L18 36H24L28 28H36L40 36H46L38 24L32 4Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">FRANCE・PARIS</span></div>`;
+                }
+            },
+            'lm-egypt': {
+                render: (opts) => {
+                    const color = opts.color || '#B45309';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><circle cx="48" cy="11" r="4" fill="${hexToRgba(color, 0.45)}"/><path d="M8 35L26 11L44 35H8ZM34 35L45 19L56 35H34Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">EGYPT・GIZA</span></div>`;
+                }
+            },
+            'lm-australia': {
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M10 32C12 18 22 12 28 12C25 20 26 27 28 32H10ZM26 32C28 16 38 10 44 10C41 19 42 27 44 32H26ZM42 32C44 21 50 17 55 17C53 23 53 28 55 32H42Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">AUSTRALIA</span></div>`;
+                }
+            },
+            'lm-usa': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M6 28H58M18 10V34M46 10V34M6 24C12 24 16 14 18 10C24 22 40 22 46 10C48 14 52 24 58 24" stroke="${color}" stroke-width="2.2" fill="none"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">USA・SF BRIDGE</span></div>`;
+                }
+            },
+            'sp-custom-badge': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    const emoji = escapeHTML(opts.customEmoji || '🍡');
+                    const zh = escapeHTML(opts.customZh || '宇治抹茶團子');
+                    const en = escapeHTML(opts.customEn || 'LOCAL FEATURE');
+                    return `<div class="border-2 rounded-xl px-2.5 py-1.5 shadow-sm flex items-center gap-2 bg-white/95" style="border-color: ${color}; background-color: ${hexToRgba(color, 0.08)};"><span class="text-lg leading-none">${emoji}</span><div class="text-left leading-tight"><span class="block text-[11px] font-bold" style="color: ${color};">${zh}</span><span class="block text-[8px] font-mono text-stone-600 uppercase">${en}</span></div></div>`;
+                }
+            },
+            'sp-custom-single': {
+                render: (opts) => {
+                    const emoji = escapeHTML(opts.customEmoji || '🍡');
+                    return `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">${emoji}</span>`;
+                }
+            },
+            'sp-icon-dango': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🍡</span>` },
+            'sp-icon-ramen': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🍜</span>` },
+            'sp-icon-croissant': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🥐</span>` },
+            'sp-icon-boba': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🧋</span>` },
+            'sp-icon-onsen': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">♨️</span>` },
+            'sp-icon-sakura': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🌸</span>` },
+            'sp-icon-lantern': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🏮</span>` },
+            'sp-icon-tram': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🚃</span>` },
+            'sp-icon-ferris': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🎡</span>` },
+            'sp-icon-balloon': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🎈</span>` },
+            'sp-icon-maple': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">🍁</span>` },
+            'sp-icon-camera': { render: () => `<span class="inline-block text-4xl leading-none select-none drop-shadow-xs">📷</span>` },
+            'st-airmail': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<div class="border-2 bg-white/95 px-2.5 py-0.5 text-[11px] font-mono font-bold tracking-widest uppercase shadow-2xs whitespace-nowrap" style="border-color: ${color}; color: ${color};">AIR MAIL ✈ 2026</div>`;
+                }
+            },
+            'st-round': {
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<svg width="74" height="74" viewBox="0 0 84 84" class="overflow-visible drop-shadow-2xs">
+                        <circle cx="42" cy="42" r="39" fill="rgba(255,255,255,0.92)" stroke="${color}" stroke-width="2"/>
+                        <circle cx="42" cy="42" r="33" fill="none" stroke="${color}" stroke-width="1.2" stroke-dasharray="3 2"/>
+                        <line x1="12" y1="30" x2="72" y2="30" stroke="${color}" stroke-width="1"/>
+                        <line x1="12" y1="54" x2="72" y2="54" stroke="${color}" stroke-width="1"/>
+                        <text x="42" y="24" text-anchor="middle" fill="${color}" font-family="monospace" font-size="7.5" font-weight="bold" letter-spacing="1">POSTMARK</text>
+                        <text x="42" y="46" text-anchor="middle" fill="${color}" font-family="serif" font-size="11.5" font-weight="bold">★ 2026 ★</text>
+                        <text x="42" y="65" text-anchor="middle" fill="${color}" font-family="monospace" font-size="6.8" font-weight="bold" letter-spacing="0.8">VERIFIED</text>
+                    </svg>`;
+                }
+            },
+            'st-wanderpass': {
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="border-2 border-dashed bg-white/95 px-2.5 py-1 text-[10px] font-mono font-bold tracking-wider uppercase whitespace-nowrap" style="border-color: ${color}; color: ${color};">WANDERLUST ★ PASSED</div>`;
+                }
+            },
+            'st-tape-solid': {
+                render: (opts) => {
+                    const color = opts.color || '#D97706';
+                    return `<div class="w-28 h-6 border shadow-2xs" style="background-color: ${hexToRgba(color, 0.28)}; border-color: ${hexToRgba(color, 0.55)};"></div>`;
+                }
+            },
+            'st-tape-stripe': {
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    const c1 = hexToRgba(color, 0.28);
+                    const c2 = hexToRgba(color, 0.10);
+                    return `<div class="w-28 h-6 border shadow-2xs" style="border-color: ${hexToRgba(color, 0.5)}; background: repeating-linear-gradient(45deg, ${c1}, ${c1} 6px, ${c2} 6px, ${c2} 12px);"></div>`;
+                }
+            }
+        };
+
+        const DEFAULT_SEED_JOURNALS = [
+            {
+                id: 'seed-note-1',
+                authorName: '林夏樹',
+                title: '清晨六點的嵐山竹林，聽見風穿過葉隙的聲音',
+                country: '日本',
+                destination: '京都・嵐山',
+                startDate: '2026-04-12',
+                endDate: '2026-04-16',
+                travelDate: '2026-04-12',
+                coverImg: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80',
+                blocks: [
+                    { type: 'text', text: '為了避開白天的觀光人潮，我們特地選在清晨六點前抵達嵐山。晨霧還沒完全散去，整片竹林安靜得只聽見腳步聲與風吹過竹葉的沙沙聲。' },
+                    { type: 'image', url: 'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=800&q=80', caption: '清晨無人的京都古街與木造町家' },
+                    { type: 'text', text: '走過渡月橋後，在河畔找了一間剛開門的町家咖啡館，點了一杯手沖焙茶拿鐵配現烤紅豆吐司。旅行最迷人的時刻，往往不是趕了多少景點，而是這樣毫無計畫卻剛剛好遇見的寧靜早晨。' }
+                ],
+                placedDecorations: [
+                    { uid: 'd1', itemId: 'hw-script', customText: 'Kyoto Morning', color: '#9A4141', x: 58, y: 2, rotate: -4, scale: 1 },
+                    { uid: 'd2', itemId: 'sp-custom-badge', customEmoji: '🍡', customZh: '宇治抹茶團子', customEn: 'KYOTO SWEETS', color: '#15803D', x: 60, y: 74, rotate: 3, scale: 1 }
+                ],
+                content: '為了避開白天的觀光人潮，我們特地選在清晨六點前抵達嵐山。晨霧還沒完全散去，整片竹林安靜得只聽見腳步聲與風吹過竹葉的沙沙聲。',
+                tags: ['#賞花', '#城市散步', '#京都慢旅'],
+                isPublic: true,
+                likes: 42,
+                comments: [
+                    { id: 'c1', userName: 'Claire', text: '清晨的嵐山真的完全不同世界！請問那間町家咖啡館叫什麼名字呢？', date: '2026-04-15' },
+                    { id: 'c2', userName: '林夏樹', text: '就在渡月橋北側巷子進去第二間，門前有藍色暖簾的那家！', date: '2026-04-16' }
+                ]
+            },
+            {
+                id: 'seed-note-2',
+                authorName: 'Mina Hsu',
+                title: '住進烏布山谷的獨棟 Villa，被梯田與蟲鳴包圍的三天兩夜',
+                country: '印尼',
+                destination: '巴里島・烏布',
+                startDate: '2026-06-20',
+                endDate: '2026-06-23',
+                travelDate: '2026-06-20',
+                coverImg: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80',
+                blocks: [
+                    { type: 'text', text: '這次放棄了熱鬧的水明漾海灘，把重心全放在烏布的山林裡。每天早上在私人無邊際泳池邊享用漂浮早餐，眼前就是層層疊疊的翠綠梯田。' },
+                    { type: 'image', url: 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=800&q=80', caption: '午後陽光灑進烏布的熱帶叢林與梯田' },
+                    { type: 'text', text: '下午預約了當地的傳統草本 SPA，傍晚再到烏布皇宮附近散步吃髒鴨飯。如果你最近覺得生活節奏太快，真的很推薦來這裡把手機關機幾天。' }
+                ],
+                placedDecorations: [
+                    { uid: 'd3', itemId: 'lm-bali', color: '#B45309', x: 70, y: 4, rotate: 4, scale: 1 }
+                ],
+                content: '這次放棄了熱鬧的水明漾海灘，把重心全放在烏布的山林裡。每天早上在私人無邊際泳池邊享用漂浮早餐，眼前就是層層疊疊的翠綠梯田。',
+                tags: ['#海島放空', '#烏布Villa'],
+                isPublic: true,
+                likes: 37,
+                comments: [
+                    { id: 'c3', userName: 'Kevin', text: '這張泳池視角太療癒了，已列入年底蜜月清單！', date: '2026-06-25' }
+                ]
+            },
+            {
+                id: 'seed-note-3',
+                authorName: '陳柏宇',
+                title: '搭上冰河列車穿越阿爾卑斯山，每一扇窗都是明信片',
+                country: '瑞士',
+                destination: '策馬特・阿爾卑斯山',
+                startDate: '2026-08-05',
+                endDate: '2026-08-12',
+                travelDate: '2026-08-05',
+                coverImg: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=80',
+                blocks: [
+                    { type: 'text', text: '從聖莫里茨一路晃到策馬特，整整八個小時的車程完全捨不得閉眼。全景觀玻璃窗把雪山、峽谷與木造小鎮毫無保留地收進眼底。' },
+                    { type: 'text', text: '抵達策馬特隔天一早，幸運地看見馬特洪峰在日出時分被染成金黃色的「黃金日出」，那一刻真的感動到說不出話。' }
+                ],
+                placedDecorations: [
+                    { uid: 'd4', itemId: 'lm-swiss', color: '#2C4A52', x: 68, y: 12, rotate: -3, scale: 1 },
+                    { uid: 'd5', itemId: 'ul-wavy', color: '#9A4141', x: 10, y: 46, rotate: 0, scale: 1 }
+                ],
+                content: '從聖莫里茨一路晃到策馬特，整整八個小時的車程完全捨不得閉眼。全景觀玻璃窗把雪山、峽谷與木造小鎮毫無保留地收進眼底。',
+                tags: ['#雪景', '#鐵道漫遊', '#馬特洪峰'],
+                isPublic: true,
+                likes: 64,
+                comments: []
+            },
+            {
+                id: 'seed-note-4',
+                authorName: 'Yuki Chang',
+                title: '在開羅老城區迷路，意外闖進百年香料市集與薄荷茶香',
+                country: '埃及',
+                destination: '開羅・哈利利市集',
+                startDate: '2026-09-14',
+                endDate: '2026-09-21',
+                travelDate: '2026-09-14',
+                coverImg: 'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=800&q=80',
+                blocks: [
+                    { type: 'text', text: '除了震撼人心的吉薩金字塔，這次讓我印象最深刻的是哈利利市集的黃昏。黃銅燈籠一盞盞亮起，空氣裡混雜著肉桂、番紅花與烤餅的香氣。' },
+                    { type: 'text', text: '雖然一開始有點被熱情的攤販嚇到，但坐下來喝了一杯加了滿滿新鮮薄荷葉的紅茶後，反而愛上這座城市充滿生命力的節奏。' }
+                ],
+                placedDecorations: [
+                    { uid: 'd6', itemId: 'lm-egypt', color: '#B45309', x: 68, y: 6, rotate: -5, scale: 1 }
+                ],
+                content: '除了震撼人心的吉薩金字塔，這次讓我印象最深刻的是哈利利市集的黃昏。黃銅燈籠一盞盞亮起，空氣裡混雜著肉桂、番紅花與烤餅的香氣。',
+                tags: ['#古蹟文化', '#開羅市集'],
+                isPublic: true,
+                likes: 29,
+                comments: []
+            },
+            {
+                id: 'seed-note-5',
+                authorName: '蘇菲亞',
+                title: '明洞巷弄裡的深夜布帳馬車，零下兩度的熱辣魚板湯',
+                country: '韓國',
+                destination: '首爾・明洞',
+                startDate: '2026-10-28',
+                endDate: '2026-11-01',
+                travelDate: '2026-10-28',
+                coverImg: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=800&q=80',
+                blocks: [
+                    { type: 'text', text: '十月底的首爾晚上已經很有寒意，逛完街鑽進橘色帆布搭起的路邊攤，點一盤辣炒年糕和幾串熱騰騰的魚板，再喝一口免費續碗的鮮甜高湯，整個人瞬間暖起來。' },
+                    { type: 'text', text: '建議大家住宿選在乙支路三街或明洞一帶，無論白天去聖水洞跑咖，還是晚上逛街都非常順路。' }
+                ],
+                placedDecorations: [
+                    { uid: 'd7', itemId: 'lm-seoul', color: '#2C4A52', x: 68, y: 8, rotate: 4, scale: 1 },
+                    { uid: 'd8', itemId: 'hw-heart', customText: 'Seoul Night', color: '#BE185D', x: 52, y: 78, rotate: -2, scale: 1 }
+                ],
+                content: '十月底的首爾晚上已經很有寒意，逛完街鑽進橘色帆布搭起的路邊攤，點一盤辣炒年糕和幾串熱騰騰的魚板，再喝一口免費續碗的鮮甜高湯，整個人瞬間暖起來。',
+                tags: ['#美食巡禮', '#城市散步'],
+                isPublic: true,
+                likes: 51,
+                comments: []
+            },
+            {
+                id: 'seed-note-6',
+                authorName: 'Leo Wang',
+                title: '巴黎左岸的午後雨停後，鐵塔在雲層裂縫裡閃閃發光',
+                country: '法國',
+                destination: '巴黎・塞納河左岸',
+                startDate: '2026-11-02',
+                endDate: '2026-11-09',
+                travelDate: '2026-11-02',
+                coverImg: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
+                blocks: [
+                    { type: 'text', text: '在巴黎待了七天，遇上了三天綿綿細雨。本來有些懊惱，沒想到在塞納河畔躲雨喝完一杯熱可可後，雲層突然裂開一道金光，剛好照在艾菲爾鐵塔上。' },
+                    { type: 'text', text: '整點整準時閃爍的白色燈光，讓原本浪漫的巴黎又多了一點魔幻感。' }
+                ],
+                placedDecorations: [
+                    { uid: 'd9', itemId: 'lm-france', color: '#2B2B2B', x: 70, y: 6, rotate: 4, scale: 1 },
+                    { uid: 'd10', itemId: 'sp-custom-badge', customEmoji: '🥐', customZh: '左岸可頌午茶', customEn: 'CAFÉ PARIS', color: '#B45309', x: 54, y: 74, rotate: -2, scale: 1 }
+                ],
+                content: '在巴黎待了七天，遇上了三天綿綿細雨。本來有些懊惱，沒想到在塞納河畔躲雨喝完一杯熱可可後，雲層突然裂開一道金光，剛好照在艾菲爾鐵塔上。',
+                tags: ['#城市散步', '#古蹟文化'],
+                isPublic: true,
+                likes: 58,
+                comments: []
+            }
+        ];
+
+        let activeCountry = 'all';
+        let activeDetailNoteId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initSeedJournals();
+            renderNotesGrid();
+        });
+
+        function initSeedJournals() {
+            const existing = JSON.parse(localStorage.getItem(JOURNALS_STORAGE_KEY) || '[]');
+            if (existing.length === 0) {
+                localStorage.setItem(JOURNALS_STORAGE_KEY, JSON.stringify(DEFAULT_SEED_JOURNALS));
+                return;
+            }
+            const userCreated = existing.filter(item => !String(item.id).startsWith('seed-note-'));
+            localStorage.setItem(JOURNALS_STORAGE_KEY, JSON.stringify([...userCreated, ...DEFAULT_SEED_JOURNALS]));
+        }
+
+        function getAllJournals() {
+            return JSON.parse(localStorage.getItem(JOURNALS_STORAGE_KEY) || '[]');
+        }
+
+        function saveAllJournals(list) {
+            localStorage.setItem(JOURNALS_STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function getLikedNoteIds() {
+            return JSON.parse(localStorage.getItem(LIKED_NOTES_KEY) || '[]');
+        }
+
+        function formatDateRangeText(startDate, endDate) {
+            if (!startDate) return '';
+            if (!endDate || endDate === startDate) return startDate;
+            return `${startDate} ~ ${endDate}`;
+        }
+
+        function setCountryFilter(country) {
+            activeCountry = country;
+            document.querySelectorAll('.country-btn').forEach(btn => {
+                if (btn.getAttribute('data-country') === country) {
+                    btn.className = 'country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-bold bg-[#9A4141] text-white border border-[#9A4141] transition cursor-pointer';
+                } else {
+                    btn.className = 'country-btn px-3 sm:px-3.5 py-1.5 text-xs font-mono font-medium bg-white text-stone-700 border border-stone-300 hover:border-[#9A4141] hover:text-[#9A4141] transition cursor-pointer';
+                }
+            });
+            renderNotesGrid();
+        }
+
+        function resetNotesFilter() {
+            const searchInput = document.getElementById('notes-search-input');
+            const sortSelect = document.getElementById('notes-sort-select');
+            if (searchInput) searchInput.value = '';
+            if (sortSelect) sortSelect.value = 'newest';
+            setCountryFilter('all');
+        }
+
+        function renderNotesGrid() {
+            const searchEl = document.getElementById('notes-search-input');
+            const sortEl = document.getElementById('notes-sort-select');
+            const keyword = (searchEl ? searchEl.value : '').trim().toLowerCase();
+            const sortBy = sortEl ? sortEl.value : 'newest';
+            const likedIds = getLikedNoteIds();
+
+            let publicNotes = getAllJournals().filter(item => item.isPublic === true);
+
+            if (activeCountry !== 'all') {
+                publicNotes = publicNotes.filter(item => (item.country || '其他') === activeCountry);
+            }
+
+            if (keyword) {
+                publicNotes = publicNotes.filter(item => {
+                    const tagsStr = (item.tags || []).join(' ').toLowerCase();
+                    return (
+                        (item.title || '').toLowerCase().includes(keyword) ||
+                        (item.country || '').toLowerCase().includes(keyword) ||
+                        (item.destination || '').toLowerCase().includes(keyword) ||
+                        (item.authorName || '').toLowerCase().includes(keyword) ||
+                        (item.content || '').toLowerCase().includes(keyword) ||
+                        tagsStr.includes(keyword)
+                    );
+                });
+            }
+
+            if (sortBy === 'popular') {
+                publicNotes.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+            } else {
+                publicNotes.sort((a, b) => new Date(b.startDate || b.travelDate) - new Date(a.startDate || a.travelDate));
+            }
+
+            const grid = document.getElementById('notes-grid');
+            const emptyState = document.getElementById('notes-empty-state');
+
+            if (publicNotes.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            const bookThemes = [
+                { spine: 'bg-[#9A4141] border-[#7D3333]', ribbon: 'bg-[#436B75]', coverBg: 'bg-[#FFFDF9]' },
+                { spine: 'bg-[#2C4A52] border-[#1E353B]', ribbon: 'bg-[#9A4141]', coverBg: 'bg-[#FFFDF9]' },
+                { spine: 'bg-[#7A5638] border-[#5C3F27]', ribbon: 'bg-[#9A4141]', coverBg: 'bg-[#FFFDF9]' }
+            ];
+
+            grid.innerHTML = publicNotes.map((note, idx) => {
+                const isLiked = likedIds.includes(note.id);
+                const theme = bookThemes[idx % bookThemes.length];
+                const commentCount = (note.comments || []).length;
+                const volNumber = String(idx + 1).padStart(2, '0');
+                const countryLabel = note.country || '漫遊';
+                const dateRangeDisplay = formatDateRangeText(note.startDate || note.travelDate, note.endDate);
+                const photoCount = (note.blocks || []).filter(b => b.type === 'image').length;
+
+                const tagsHTML = (note.tags || []).slice(0, 3).map(tag =>
+                    `<span class="bg-[#FAF6EE] border border-dashed border-stone-300 text-stone-600 text-[11px] font-mono px-2 py-0.5">${tag}</span>`
+                ).join('');
+
+                return `
+                <article onclick="openNoteDetailModal('${note.id}', '${volNumber}')"
+                    class="journal-book-card ${theme.coverBg} border-2 border-stone-300 rounded-l-sm rounded-r-2xl transition-all duration-300 hover:-translate-y-1.5 relative flex overflow-visible group cursor-pointer">
+
+                    <div class="absolute -top-2 right-7 w-4 h-7 ${theme.ribbon} shadow-xs z-20 pointer-events-none"
+                         style="clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);"></div>
+
+                    <div class="w-4 sm:w-5 md:w-6 ${theme.spine} border-r flex-shrink-0 rounded-l-[2px] relative flex flex-col justify-between py-6 items-center shadow-inner">
+                        <div class="w-full space-y-1 opacity-40">
+                            <div class="h-[1.5px] bg-amber-100 w-full"></div>
+                            <div class="h-[1px] bg-amber-100 w-full"></div>
+                        </div>
+                        <span class="text-[9px] font-mono text-amber-100/80 tracking-widest [writing-mode:vertical-rl] select-none">
+                            NO.${volNumber}
+                        </span>
+                        <div class="w-full space-y-1 opacity-40">
+                            <div class="h-[1px] bg-amber-100 w-full"></div>
+                            <div class="h-[1.5px] bg-amber-100 w-full"></div>
+                        </div>
+                    </div>
+
+                    <div class="w-1.5 md:w-2 bg-gradient-to-r from-stone-300/70 via-stone-100/40 to-transparent flex-shrink-0"></div>
+
+                    <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between min-w-0">
+                        <div class="space-y-3 md:space-y-3.5">
+                            <!-- 頂部地點 place -->
+                            <div class="flex items-center justify-between text-[11px] font-mono border-b border-dashed border-stone-300 pb-2 gap-2">
+                                <span class="font-bold text-[#9A4141] truncate">
+                                    <span class="bg-[#9A4141] text-white px-1.5 py-0.5 text-[10px] mr-1.5">${countryLabel}</span>${note.destination}
+                                </span>
+                                <span class="text-stone-400 flex-shrink-0">VOL.${volNumber}</span>
+                            </div>
+
+                            <!-- 封面照片 img (手機版放大視覺占比，桌機版維持精巧拍立得比例) -->
+                            <div class="p-1.5 md:p-2 bg-[#FAF6EE] border border-stone-300 shadow-2xs relative">
+                                <div class="h-56 sm:h-64 md:h-44 overflow-hidden bg-stone-100 relative">
+                                    <img src="${note.coverImg}" alt="${note.title}"
+                                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                    ${photoCount > 0 ? `<span class="absolute bottom-2 right-2 bg-black/65 text-white text-[10px] font-mono px-2 py-0.5"><i class="fa-regular fa-images mr-1"></i>+${photoCount} 照</span>` : ''}
+                                </div>
+                                <div class="hidden md:flex pt-1.5 px-1 items-center justify-between gap-2">
+                                    <span class="text-[10px] font-mono text-stone-400 uppercase tracking-wider flex-shrink-0">FIELD NOTE</span>
+                                    <span class="font-mono text-[11px] text-stone-600 truncate">${dateRangeDisplay}</span>
+                                </div>
+                            </div>
+
+                            <!-- 標題 topic (雙行顯示) -->
+                            <div class="space-y-1.5 md:space-y-2">
+                                <h2 class="text-base sm:text-lg font-bold font-serif text-[#2B2B2B] group-hover:text-[#9A4141] transition line-clamp-2" style="font-family: 'Noto Serif TC', serif;">
+                                    ${note.title}
+                                </h2>
+                                <p class="hidden md:block text-xs text-stone-600 leading-relaxed line-clamp-2">
+                                    ${note.content}
+                                </p>
+                            </div>
+
+                            <!-- 關鍵字標籤 keyword -->
+                            <div class="flex flex-wrap gap-1.5">
+                                ${tagsHTML}
+                            </div>
+                        </div>
+
+                        <!-- 底部作者列 author -->
+                        <div class="mt-3.5 md:mt-4 pt-3 border-t border-dashed border-stone-300 flex items-center justify-between text-xs font-mono text-stone-500">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-6 h-6 rounded-full bg-[#436B75] text-white text-[11px] font-bold flex items-center justify-center font-serif flex-shrink-0">
+                                    ${(note.authorName || '旅').charAt(0).toUpperCase()}
+                                </span>
+                                <span class="font-medium text-stone-700 truncate">${note.authorName}</span>
+                            </div>
+
+                            <div class="flex items-center gap-3 flex-shrink-0">
+                                <span class="${isLiked ? 'text-[#9A4141] font-bold' : ''}">
+                                    <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart mr-1 text-[#9A4141]"></i>${note.likes || 0}
+                                </span>
+                                <span>
+                                    <i class="fa-regular fa-comment mr-1 text-[#436B75]"></i>${commentCount}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function openNoteDetailModal(noteId, volNumber = '01') {
+            const note = getAllJournals().find(n => n.id === noteId);
+            if (!note) return;
+
+            activeDetailNoteId = noteId;
+            const countryLabel = note.country || '漫遊';
+            const dateRangeDisplay = formatDateRangeText(note.startDate || note.travelDate, note.endDate);
+
+            document.getElementById('detail-vol-no').textContent = `VOL. ${volNumber}`;
+            document.getElementById('detail-cover').src = note.coverImg;
+            document.getElementById('detail-destination').innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>${countryLabel}・${note.destination}`;
+            document.getElementById('detail-title').textContent = note.title;
+            document.getElementById('detail-author-avatar').textContent = (note.authorName || '旅').charAt(0).toUpperCase();
+            document.getElementById('detail-author-name').textContent = note.authorName;
+            document.getElementById('detail-travel-date').textContent = dateRangeDisplay;
+
+            const blocksContainer = document.getElementById('detail-blocks-container');
+            const blocks = (note.blocks && note.blocks.length > 0)
+                ? note.blocks
+                : [{ type: 'text', text: note.content }];
+
+            blocksContainer.innerHTML = blocks.map(b => {
+                if (b.type === 'image') {
+                    return `
+                        <figure class="bg-white p-2.5 pb-3 border border-stone-300 shadow-sm rotate-[0.5deg] my-3">
+                            <div class="overflow-hidden bg-stone-100 max-h-72">
+                                <img src="${b.url}" alt="${escapeHTML(b.caption || '旅途照片')}" class="w-full h-full object-cover">
+                            </div>
+                            ${b.caption ? `<figcaption class="pt-2 px-1 text-xs font-serif text-stone-600 text-center italic">— ${escapeHTML(b.caption)}</figcaption>` : ''}
+                        </figure>
+                    `;
+                }
+                return `<div class="lined-paper px-2 text-sm sm:text-[15px] text-stone-800 whitespace-pre-line">${escapeHTML(b.text)}</div>`;
+            }).join('');
+
+            const stickerLayer = document.getElementById('detail-placed-stickers-layer');
+            const stickers = note.placedDecorations || [];
+            stickerLayer.innerHTML = stickers.map(deco => {
+                const def = STICKER_DEFINITIONS[deco.itemId];
+                if (!def) return '';
+                return `
+                    <div style="position: absolute; left: ${deco.x}%; top: ${deco.y}%; transform: rotate(${deco.rotate || 0}deg) scale(${deco.scale || 1});">
+                        ${def.render(deco)}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('detail-tags').innerHTML = (note.tags || []).map(tag =>
+                `<span class="bg-white border border-dashed border-stone-300 text-[#436B75] text-xs font-mono px-2.5 py-1">${tag}</span>`
+            ).join('');
+
+            updateDetailLikeUI(note);
+            renderDetailComments(note);
+
+            const modal = document.getElementById('note-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNoteDetailModal() {
+            const modal = document.getElementById('note-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            activeDetailNoteId = null;
+        }
+
+        function updateDetailLikeUI(note) {
+            const likedIds = getLikedNoteIds();
+            const isLiked = likedIds.includes(note.id);
+            const icon = document.getElementById('detail-like-icon');
+            const count = document.getElementById('detail-like-count');
+
+            icon.className = isLiked ? 'fa-solid fa-heart text-[#9A4141]' : 'fa-regular fa-heart text-[#9A4141]';
+            count.textContent = note.likes || 0;
+        }
+
+        function toggleDetailLike() {
+            if (!activeDetailNoteId) return;
+            const journals = getAllJournals();
+            const idx = journals.findIndex(n => n.id === activeDetailNoteId);
+            if (idx === -1) return;
+
+            let likedIds = getLikedNoteIds();
+            if (likedIds.includes(activeDetailNoteId)) {
+                likedIds = likedIds.filter(id => id !== activeDetailNoteId);
+                journals[idx].likes = Math.max(0, (journals[idx].likes || 1) - 1);
+            } else {
+                likedIds.push(activeDetailNoteId);
+                journals[idx].likes = (journals[idx].likes || 0) + 1;
+            }
+
+            localStorage.setItem(LIKED_NOTES_KEY, JSON.stringify(likedIds));
+            saveAllJournals(journals);
+            updateDetailLikeUI(journals[idx]);
+            renderNotesGrid();
+        }
+
+        function renderDetailComments(note) {
+            const comments = note.comments || [];
+            document.getElementById('detail-comment-count').textContent = comments.length;
+            const listEl = document.getElementById('detail-comments-list');
+
+            if (comments.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-stone-400 font-mono py-3 text-center bg-white border border-dashed border-stone-300">目前還沒有留言，在書頁角落留下第一個回應吧！</p>`;
+                return;
+            }
+
+            listEl.innerHTML = comments.map(c => `
+                <div class="bg-white border border-stone-300 p-3 rounded-lg space-y-1">
+                    <div class="flex items-center justify-between text-xs font-mono">
+                        <span class="font-bold text-[#2B2B2B]"><i class="fa-regular fa-user text-[#9A4141] mr-1"></i>${escapeHTML(c.userName)}</span>
+                        <span class="text-stone-400">${c.date}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${escapeHTML(c.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function submitNoteComment(event) {
+            event.preventDefault();
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                alert('請先登入會員，即可參與旅人手札留言交流！');
+                if (typeof openAuthModal === 'function') openAuthModal('login');
+                return;
+            }
+
+            if (!activeDetailNoteId) return;
+            const input = document.getElementById('new-comment-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const journals = getAllJournals();
+            const idx = journals.findIndex(n => n.id === activeDetailNoteId);
+            if (idx === -1) return;
+
+            if (!journals[idx].comments) journals[idx].comments = [];
+            journals[idx].comments.push({
+                id: 'cmt-' + Date.now(),
+                userName: currentUser,
+                text: text,
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            saveAllJournals(journals);
+            input.value = '';
+            renderDetailComments(journals[idx]);
+            renderNotesGrid();
+        }
+
+        function goToWriteJournal() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                alert('請先登入會員，即可開始撰寫並發布你的旅行日誌！');
+                if (typeof openAuthModal === 'function') openAuthModal('login');
+                return;
+            }
+            window.location.href = 'my-journal.html';
+        }
+
+        // 同步 Header 全站搜尋欄與手札篩選
+        function syncHeaderSearchToNotes() {
+            const headerInput = document.getElementById('searchInput') || document.getElementById('mobileSearchInput');
+            const notesSearchInput = document.getElementById('notes-search-input');
+            if (headerInput && notesSearchInput) {
+                notesSearchInput.value = headerInput.value;
+                renderNotesGrid();
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('#searchBtn') || e.target.closest('#mobileSearchBtn')) {
+                e.preventDefault();
+                syncHeaderSearchToNotes();
+            }
+        });
+
+        document.addEventListener('keypress', function (e) {
+            if (e.target && (e.target.id === 'searchInput' || e.target.id === 'mobileSearchInput') && e.key === 'Enter') {
+                e.preventDefault();
+                syncHeaderSearchToNotes();
+            }
+        });
+
+        document.addEventListener('input', function (e) {
+            if (e.target && (e.target.id === 'searchInput' || e.target.id === 'mobileSearchInput') && e.target.value.trim() === '') {
+                syncHeaderSearchToNotes();
+            }
+        });
+    </script>
+</body>
+
+</html>
