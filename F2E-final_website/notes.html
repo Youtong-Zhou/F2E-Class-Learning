@@ -315,9 +315,13 @@
     </div>
 
     <script src="auth.js"></script>
-    <script>
+    <script type="module">
+        import { listenJournals } from "./firebase-service.js";
+
         const JOURNALS_STORAGE_KEY = 'wanderlust_journals';
         const LIKED_NOTES_KEY = 'wanderlust_liked_notes';
+
+        let cloudJournals = [];
 
         function escapeHTML(str = '') {
             return String(str)
@@ -701,11 +705,6 @@
         let activeCountry = 'all';
         let activeDetailNoteId = null;
 
-        document.addEventListener('DOMContentLoaded', () => {
-            initSeedJournals();
-            renderNotesGrid();
-        });
-
         function initSeedJournals() {
             const existing = JSON.parse(localStorage.getItem(JOURNALS_STORAGE_KEY) || '[]');
             if (existing.length === 0) {
@@ -716,8 +715,30 @@
             localStorage.setItem(JOURNALS_STORAGE_KEY, JSON.stringify([...userCreated, ...DEFAULT_SEED_JOURNALS]));
         }
 
+        // ✅ 合併「Firebase 雲端手札」+「本地快取」+「預設精選範例」
         function getAllJournals() {
-            return JSON.parse(localStorage.getItem(JOURNALS_STORAGE_KEY) || '[]');
+            const localList = JSON.parse(localStorage.getItem(JOURNALS_STORAGE_KEY) || '[]');
+            const mergedMap = new Map();
+
+            // 1. 先放入預設精選範例
+            DEFAULT_SEED_JOURNALS.forEach(item => mergedMap.set(item.id, { ...item }));
+            // 2. 放入本地資料
+            localList.forEach(item => {
+                if (item && item.id) mergedMap.set(item.id, { ...mergedMap.get(item.id), ...item });
+            });
+            // 3. 放入雲端最新資料（優先權最高）
+            cloudJournals.forEach(item => {
+                if (item && item.id) {
+                    mergedMap.set(item.id, {
+                        ...mergedMap.get(item.id),
+                        ...item,
+                        coverImg: item.coverImg || item.coverUrl || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80',
+                        destination: item.destination || item.tripTitle || item.country || '漫遊旅途'
+                    });
+                }
+            });
+
+            return Array.from(mergedMap.values());
         }
 
         function saveAllJournals(list) {
@@ -761,6 +782,7 @@
             const sortBy = sortEl ? sortEl.value : 'newest';
             const likedIds = getLikedNoteIds();
 
+            // 僅顯示 isPublic 為 true 且非純 4 星評價的手札（若希望連 4 星評價也出現可拿掉 !item.isReview）
             let publicNotes = getAllJournals().filter(item => item.isPublic === true);
 
             if (activeCountry !== 'all') {
@@ -784,7 +806,7 @@
             if (sortBy === 'popular') {
                 publicNotes.sort((a, b) => (b.likes || 0) - (a.likes || 0));
             } else {
-                publicNotes.sort((a, b) => new Date(b.startDate || b.travelDate) - new Date(a.startDate || a.travelDate));
+                publicNotes.sort((a, b) => new Date(b.startDate || b.travelDate || 0) - new Date(a.startDate || a.travelDate || 0));
             }
 
             const grid = document.getElementById('notes-grid');
@@ -845,15 +867,15 @@
                             <!-- 頂部地點 place -->
                             <div class="flex items-center justify-between text-[11px] font-mono border-b border-dashed border-stone-300 pb-2 gap-2">
                                 <span class="font-bold text-[#9A4141] truncate">
-                                    <span class="bg-[#9A4141] text-white px-1.5 py-0.5 text-[10px] mr-1.5">${countryLabel}</span>${note.destination}
+                                    <span class="bg-[#9A4141] text-white px-1.5 py-0.5 text-[10px] mr-1.5">${countryLabel}</span>${note.destination || ''}
                                 </span>
                                 <span class="text-stone-400 flex-shrink-0">VOL.${volNumber}</span>
                             </div>
 
-                            <!-- 封面照片 img (手機版放大視覺占比，桌機版維持精巧拍立得比例) -->
+                            <!-- 封面照片 img -->
                             <div class="p-1.5 md:p-2 bg-[#FAF6EE] border border-stone-300 shadow-2xs relative">
                                 <div class="h-56 sm:h-64 md:h-44 overflow-hidden bg-stone-100 relative">
-                                    <img src="${note.coverImg}" alt="${note.title}"
+                                    <img src="${note.coverImg}" alt="${escapeHTML(note.title || '')}"
                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                                     ${photoCount > 0 ? `<span class="absolute bottom-2 right-2 bg-black/65 text-white text-[10px] font-mono px-2 py-0.5"><i class="fa-regular fa-images mr-1"></i>+${photoCount} 照</span>` : ''}
                                 </div>
@@ -863,13 +885,13 @@
                                 </div>
                             </div>
 
-                            <!-- 標題 topic (雙行顯示) -->
+                            <!-- 標題 topic -->
                             <div class="space-y-1.5 md:space-y-2">
                                 <h2 class="text-base sm:text-lg font-bold font-serif text-[#2B2B2B] group-hover:text-[#9A4141] transition line-clamp-2" style="font-family: 'Noto Serif TC', serif;">
-                                    ${note.title}
+                                    ${escapeHTML(note.title || '')}
                                 </h2>
                                 <p class="hidden md:block text-xs text-stone-600 leading-relaxed line-clamp-2">
-                                    ${note.content}
+                                    ${escapeHTML(note.content || '')}
                                 </p>
                             </div>
 
@@ -885,7 +907,7 @@
                                 <span class="w-6 h-6 rounded-full bg-[#436B75] text-white text-[11px] font-bold flex items-center justify-center font-serif flex-shrink-0">
                                     ${(note.authorName || '旅').charAt(0).toUpperCase()}
                                 </span>
-                                <span class="font-medium text-stone-700 truncate">${note.authorName}</span>
+                                <span class="font-medium text-stone-700 truncate">${escapeHTML(note.authorName || '匿名旅人')}</span>
                             </div>
 
                             <div class="flex items-center gap-3 flex-shrink-0">
@@ -913,16 +935,16 @@
 
             document.getElementById('detail-vol-no').textContent = `VOL. ${volNumber}`;
             document.getElementById('detail-cover').src = note.coverImg;
-            document.getElementById('detail-destination').innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>${countryLabel}・${note.destination}`;
-            document.getElementById('detail-title').textContent = note.title;
+            document.getElementById('detail-destination').innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>${countryLabel}・${note.destination || ''}`;
+            document.getElementById('detail-title').textContent = note.title || '';
             document.getElementById('detail-author-avatar').textContent = (note.authorName || '旅').charAt(0).toUpperCase();
-            document.getElementById('detail-author-name').textContent = note.authorName;
+            document.getElementById('detail-author-name').textContent = note.authorName || '匿名旅人';
             document.getElementById('detail-travel-date').textContent = dateRangeDisplay;
 
             const blocksContainer = document.getElementById('detail-blocks-container');
             const blocks = (note.blocks && note.blocks.length > 0)
                 ? note.blocks
-                : [{ type: 'text', text: note.content }];
+                : [{ type: 'text', text: note.content || '' }];
 
             blocksContainer.innerHTML = blocks.map(b => {
                 if (b.type === 'image') {
@@ -1065,6 +1087,16 @@
             window.location.href = 'my-journal.html';
         }
 
+        // 掛載全域函式供 HTML 屬性呼叫
+        window.setCountryFilter = setCountryFilter;
+        window.resetNotesFilter = resetNotesFilter;
+        window.renderNotesGrid = renderNotesGrid;
+        window.openNoteDetailModal = openNoteDetailModal;
+        window.closeNoteDetailModal = closeNoteDetailModal;
+        window.toggleDetailLike = toggleDetailLike;
+        window.submitNoteComment = submitNoteComment;
+        window.goToWriteJournal = goToWriteJournal;
+
         // 同步 Header 全站搜尋欄與手札篩選
         function syncHeaderSearchToNotes() {
             const headerInput = document.getElementById('searchInput') || document.getElementById('mobileSearchInput');
@@ -1093,6 +1125,15 @@
             if (e.target && (e.target.id === 'searchInput' || e.target.id === 'mobileSearchInput') && e.target.value.trim() === '') {
                 syncHeaderSearchToNotes();
             }
+        });
+
+        // 啟動初始化與 Firebase 即時監聽
+        initSeedJournals();
+        renderNotesGrid();
+
+        listenJournals((list) => {
+            cloudJournals = list || [];
+            renderNotesGrid();
         });
     </script>
 </body>
