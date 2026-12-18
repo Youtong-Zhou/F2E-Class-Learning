@@ -253,7 +253,9 @@
                 <div class="hidden lg:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-8 bg-gradient-to-r from-transparent via-stone-400/25 to-transparent pointer-events-none z-20"></div>
                 <div class="hidden lg:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-stone-300/80 pointer-events-none z-20"></div>
 
-                <!-- 【左頁】：純淨封面照片、國家與數日日期、主題標籤 -->
+                <!-- ========================================================= -->
+                <!-- 【左頁】：純淨封面照片、國家與數日日期、主題標籤            -->
+                <!-- ========================================================= -->
                 <div class="lg:col-span-6 p-5 sm:p-7 lg:pr-9 border-b-2 lg:border-b-0 border-dashed border-stone-300 space-y-5 bg-[#F7F2E7] relative">
                     <div class="flex items-center justify-between text-[11px] font-mono text-stone-500 border-b border-stone-300 pb-2 pr-10 lg:pr-0">
                         <span id="editor-mode-label" class="font-bold text-[#9A4141]">STEP 2 / SCRAPBOOK STUDIO</span>
@@ -393,7 +395,9 @@
                     </div>
                 </div>
 
-                <!-- 【右頁】：書名 ＋ 圖文混排故事筆記 ＋ 可自由拖曳貼紙畫布 -->
+                <!-- ========================================================= -->
+                <!-- 【右頁】：書名 ＋ 圖文混排故事筆記 ＋ 可自由拖曳貼紙畫布      -->
+                <!-- ========================================================= -->
                 <div class="lg:col-span-6 p-5 sm:p-7 lg:pl-9 flex flex-col justify-between space-y-4 bg-[#FAF6EE]">
                     <div class="space-y-3.5 flex-grow flex flex-col">
                         <div class="flex items-center justify-between text-[11px] font-mono text-stone-400 border-b border-stone-300 pb-2">
@@ -410,7 +414,7 @@
                                 style="font-family: 'Noto Serif TC', serif;">
                         </div>
 
-                        <!-- 筆記工具列 -->
+                        <!-- 筆記工具列（含打開貼紙書按鈕） -->
                         <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-dashed border-stone-300 px-3 py-2">
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="addStoryTextBlock()"
@@ -476,11 +480,18 @@
 
             </form>
 
-            <!-- 互動貼紙書 -->
+            <!-- ================================================================= -->
+            <!-- 📖 互動貼紙書：                                                   -->
+            <!--    • 手機版 (< lg)：固定於螢幕底部半屏 Bottom Sheet（方便同屏操作）  -->
+            <!--    • 桌機版 (lg+)：覆蓋於手帳左頁（模擬攤開的貼紙簿）                -->
+            <!-- ================================================================= -->
             <div id="sticker-book-drawer"
                  class="hidden fixed inset-x-0 bottom-0 h-[50vh] min-h-[330px] max-h-[440px] lg:absolute lg:inset-auto lg:top-4 lg:bottom-4 lg:left-4 lg:w-[calc(50%-20px)] lg:h-auto lg:max-h-none z-[10010] flex items-stretch drop-shadow-2xl">
                 
+                <!-- 貼紙書本體 -->
                 <div class="bg-[#FFFDF8] border-t-2 lg:border-2 border-[#7A5638] rounded-t-2xl lg:rounded-l-md lg:rounded-r-xl flex-1 flex flex-col overflow-hidden shadow-2xl">
+                    
+                    <!-- 貼紙書書眉（手機版含底部抽屜指示條） -->
                     <div class="bg-[#7A5638] text-amber-50 px-3.5 pt-2 pb-2.5 lg:py-2.5 flex flex-col gap-1.5">
                         <div class="w-10 h-1 bg-amber-200/50 rounded-full mx-auto lg:hidden"></div>
                         <div class="flex items-center justify-between gap-2">
@@ -495,39 +506,57 @@
                         </div>
                     </div>
 
-                    <!-- 手機版分頁列 -->
+                    <!-- 📱 手機版專屬：頂部橫向分頁標籤列（避免右側直排擠壓窄螢幕） -->
                     <div class="flex lg:hidden items-center gap-1.5 px-3 py-2 bg-[#EFE6D5] border-b border-stone-300 overflow-x-auto no-scrollbar flex-shrink-0">
                         <button type="button" onclick="switchStickerTab('specialties')" data-stab="specialties"
-                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">手繪插畫</button>
+                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">
+                            手繪插畫
+                        </button>
                         <button type="button" onclick="switchStickerTab('handwriting')" data-stab="handwriting"
-                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">手寫英字</button>
+                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">
+                            手寫英字
+                        </button>
                         <button type="button" onclick="switchStickerTab('underlines')" data-stab="underlines"
-                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">手繪底線</button>
+                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">
+                            手繪底線
+                        </button>
                         <button type="button" onclick="switchStickerTab('landmarks')" data-stab="landmarks"
-                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">景點地標</button>
+                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">
+                            景點地標
+                        </button>
                         <button type="button" onclick="switchStickerTab('stamps')" data-stab="stamps"
-                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">郵戳膠帶</button>
+                            class="sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border whitespace-nowrap cursor-pointer transition">
+                            郵戳膠帶
+                        </button>
                     </div>
 
-                    <!-- 配色切換列 -->
+                    <!-- 🎨 共用色票切換列 -->
                     <div class="bg-[#F3ECE0] border-b border-stone-300 px-3.5 py-1.5 sm:py-2 flex items-center justify-between gap-2 flex-shrink-0">
                         <span class="text-[11px] font-mono font-bold text-stone-700 whitespace-nowrap">
                             <i class="fa-solid fa-palette text-[#9A4141] mr-1"></i>配色：
                         </span>
                         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="sticker-color-palette">
-                            <button type="button" onclick="setActiveStickerColor('#9A4141')" data-color="#9A4141" title="磚紅" class="swatch-btn w-5 h-5 rounded-full bg-[#9A4141] border-2 border-white ring-2 ring-[#9A4141] cursor-pointer transition flex-shrink-0"></button>
-                            <button type="button" onclick="setActiveStickerColor('#2C4A52')" data-color="#2C4A52" title="青黛" class="swatch-btn w-5 h-5 rounded-full bg-[#2C4A52] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
-                            <button type="button" onclick="setActiveStickerColor('#4A3525')" data-color="#4A3525" title="可可棕" class="swatch-btn w-5 h-5 rounded-full bg-[#4A3525] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
-                            <button type="button" onclick="setActiveStickerColor('#B45309')" data-color="#B45309" title="暖琥珀" class="swatch-btn w-5 h-5 rounded-full bg-[#B45309] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
-                            <button type="button" onclick="setActiveStickerColor('#15803D')" data-color="#15803D" title="森林綠" class="swatch-btn w-5 h-5 rounded-full bg-[#15803D] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
-                            <button type="button" onclick="setActiveStickerColor('#BE185D')" data-color="#BE185D" title="櫻花粉" class="swatch-btn w-5 h-5 rounded-full bg-[#BE185D] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
-                            <button type="button" onclick="setActiveStickerColor('#D97706')" data-color="#D97706" title="復古金" class="swatch-btn w-5 h-5 rounded-full bg-[#D97706] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
+                            <button type="button" onclick="setActiveStickerColor('#9A4141')" data-color="#9A4141" title="磚紅"
+                                class="swatch-btn w-5 h-5 rounded-full bg-[#9A4141] border-2 border-white ring-2 ring-[#9A4141] cursor-pointer transition flex-shrink-0"></button>
+                            <button type="button" onclick="setActiveStickerColor('#2C4A52')" data-color="#2C4A52" title="青黛"
+                                class="swatch-btn w-5 h-5 rounded-full bg-[#2C4A52] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
+                            <button type="button" onclick="setActiveStickerColor('#4A3525')" data-color="#4A3525" title="可可棕"
+                                class="swatch-btn w-5 h-5 rounded-full bg-[#4A3525] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
+                            <button type="button" onclick="setActiveStickerColor('#B45309')" data-color="#B45309" title="暖琥珀"
+                                class="swatch-btn w-5 h-5 rounded-full bg-[#B45309] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
+                            <button type="button" onclick="setActiveStickerColor('#15803D')" data-color="#15803D" title="森林綠"
+                                class="swatch-btn w-5 h-5 rounded-full bg-[#15803D] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
+                            <button type="button" onclick="setActiveStickerColor('#BE185D')" data-color="#BE185D" title="櫻花粉"
+                                class="swatch-btn w-5 h-5 rounded-full bg-[#BE185D] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
+                            <button type="button" onclick="setActiveStickerColor('#D97706')" data-color="#D97706" title="復古金"
+                                class="swatch-btn w-5 h-5 rounded-full bg-[#D97706] border-2 border-white cursor-pointer transition flex-shrink-0"></button>
                             <label title="自選任意顏色" class="w-5 h-5 rounded-full bg-gradient-to-tr from-rose-400 via-amber-300 to-teal-500 border border-stone-400 cursor-pointer flex items-center justify-center overflow-hidden flex-shrink-0">
                                 <input type="color" id="custom-sticker-color-picker" value="#9A4141" oninput="setActiveStickerColor(this.value)" class="opacity-0 w-6 h-6 cursor-pointer">
                             </label>
                         </div>
                     </div>
 
+                    <!-- 貼紙展示內頁 -->
                     <div id="sticker-book-body" class="p-3 sm:p-3.5 flex-1 overflow-y-auto bg-[#FAF6EE] space-y-3"
                          style="background-image: radial-gradient(#D6D3D1 1px, transparent 1px); background-size: 16px 16px;">
                     </div>
@@ -538,13 +567,28 @@
                     </div>
                 </div>
 
-                <!-- 桌機版右側書籤索引 -->
+                <!-- 💻 桌機版專屬：貼紙書右側彩色書籤索引貼 (Side Index Tabs) -->
                 <div class="hidden lg:flex flex-col justify-center gap-1.5 -ml-[2px] py-6 select-none">
-                    <button type="button" onclick="switchStickerTab('specialties')" data-stab="specialties" class="sticker-tab-btn-desktop px-2 py-3 bg-[#9A4141] text-white text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-[#7D3333] shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">手繪插畫</button>
-                    <button type="button" onclick="switchStickerTab('handwriting')" data-stab="handwriting" class="sticker-tab-btn-desktop px-2 py-3 bg-[#E8CECD] text-[#2B2B2B] text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">手寫英字</button>
-                    <button type="button" onclick="switchStickerTab('underlines')" data-stab="underlines" class="sticker-tab-btn-desktop px-2 py-3 bg-[#E8CECD] text-[#2B2B2B] text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">手繪底線</button>
-                    <button type="button" onclick="switchStickerTab('landmarks')" data-stab="landmarks" class="sticker-tab-btn-desktop px-2 py-3 bg-[#D8E4E7] text-[#2B2B2B] text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">景點地標</button>
-                    <button type="button" onclick="switchStickerTab('stamps')" data-stab="stamps" class="sticker-tab-btn-desktop px-2 py-3 bg-stone-200 text-[#2B2B2B] text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">郵戳膠帶</button>
+                    <button type="button" onclick="switchStickerTab('specialties')" data-stab="specialties"
+                        class="sticker-tab-btn-desktop px-2 py-3 bg-[#9A4141] text-white text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-[#7D3333] shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">
+                        手繪插畫
+                    </button>
+                    <button type="button" onclick="switchStickerTab('handwriting')" data-stab="handwriting"
+                        class="sticker-tab-btn-desktop px-2 py-3 bg-[#E8CECD] text-[#2B2B2B] text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">
+                        手寫英字
+                    </button>
+                    <button type="button" onclick="switchStickerTab('underlines')" data-stab="underlines"
+                        class="sticker-tab-btn-desktop px-2 py-3 bg-[#E8CECD] text-[#2B2B2B] text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">
+                        手繪底線
+                    </button>
+                    <button type="button" onclick="switchStickerTab('landmarks')" data-stab="landmarks"
+                        class="sticker-tab-btn-desktop px-2 py-3 bg-[#D8E4E7] text-[#2B2B2B] text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">
+                        景點地標
+                    </button>
+                    <button type="button" onclick="switchStickerTab('stamps')" data-stab="stamps"
+                        class="sticker-tab-btn-desktop px-2 py-3 bg-stone-200 text-[#2B2B2B] text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest">
+                        郵戳膠帶
+                    </button>
                 </div>
             </div>
 
@@ -552,46 +596,6 @@
     </div>
 
     <script src="auth.js"></script>
-
-    <!-- ✅ 已整合：連接 Firebase Firestore 與 Cloudinary 後端服務（含公開／私人即時同步） -->
-    <script type="module">
-        import {
-            listenJournals,
-            addJournal,
-            updateJournalVisibility,
-            deleteJournal as deleteCloudJournal,
-            uploadImageToCloudinary,
-            onAuthChange
-        } from "./firebase-service.js";
-
-        let cloudJournals = [];
-        let currentFirebaseUser = null;
-
-        onAuthChange((user) => {
-            currentFirebaseUser = user;
-            if (typeof window.renderMyJournalsPage === "function") {
-                window.renderMyJournalsPage();
-            }
-        });
-
-        listenJournals((list) => {
-            cloudJournals = list.map((item) => ({
-                ...item,
-                coverImg: item.coverUrl || item.coverImg || ""
-            }));
-            if (typeof window.renderMyJournalsPage === "function") {
-                window.renderMyJournalsPage();
-            }
-        });
-
-        window.__cloudGetJournals = () => cloudJournals;
-        window.__cloudAddJournal = (payload) => addJournal(payload);
-        window.__cloudUpdateVisibility = (id, isPublic) => updateJournalVisibility(id, isPublic);
-        window.__cloudDeleteJournal = (id) => deleteCloudJournal(id);
-        window.__cloudUploadImage = (file) => uploadImageToCloudinary(file);
-        window.__getCurrentFirebaseUser = () => currentFirebaseUser;
-    </script>
-
     <script>
         const JOURNALS_STORAGE_KEY = 'wanderlust_journals';
         let privacyFilter = 'all';
@@ -615,6 +619,9 @@
             return `rgba(${r}, ${g}, ${b}, ${alpha})`;
         }
 
+        // =========================================================================
+        // 🎨 暖棕手繪塗鴉貼紙插畫庫 (暖可可描邊 #4A3525 + 馬卡龍平塗 + 豆豆眼腮紅)
+        // =========================================================================
         const DOODLE_SVGS = {
             'dango': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
@@ -634,6 +641,7 @@
                     <path d="M42 22.3Q43 23.5 44 22.3" stroke="#4A3525" stroke-width="1.3" stroke-linecap="round"/>
                     <path d="M16 20L17.5 17L19 20L22 21.5L19 23L17.5 26L16 23L13 21.5Z" fill="#FDE68A" stroke="#4A3525" stroke-width="1.2" stroke-linejoin="round"/>
                     <circle cx="49" cy="43" r="1.6" fill="#F4A6B8"/>
+                    <path d="M10 34L12 33M52 10L54 9" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>`,
             'ramen': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
@@ -643,19 +651,25 @@
                     <ellipse cx="40" cy="29" rx="5.5" ry="3.5" fill="#FFFDF7" stroke="#4A3525" stroke-width="1.8"/>
                     <circle cx="40" cy="29" r="2" fill="#F9B84A"/>
                     <circle cx="23" cy="30" r="4" fill="#FAD2DF" stroke="#4A3525" stroke-width="1.8"/>
+                    <path d="M22 30C22 29 24 29 24 30.5C24 31.5 22 31.5 22 30" stroke="#E87A90" stroke-width="1.2"/>
                     <path d="M12 31C12 44 20 51 32 51C44 51 52 44 52 31Z" fill="#CFE6F0" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
                     <rect x="25" y="51" width="14" height="3.5" rx="1.5" fill="#B5D4E2" stroke="#4A3525" stroke-width="2"/>
                     <circle cx="27" cy="40" r="1.4" fill="#4A3525"/><circle cx="37" cy="40" r="1.4" fill="#4A3525"/>
                     <ellipse cx="24" cy="42.5" rx="2.2" ry="1.2" fill="#F4A6B8"/><ellipse cx="40" cy="42.5" rx="2.2" ry="1.2" fill="#F4A6B8"/>
                     <path d="M30.5 42Q32 43.8 33.5 42" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M53 16C53 14.5 55 14.5 55 16C55 14.5 57 14.5 57 16C57 17.8 55 19.2 55 19.2C55 19.2 53 17.8 53 16Z" fill="#F4A6B8" stroke="#4A3525" stroke-width="1.1"/>
+                    <path d="M8 25L10 26M54 37L56 36" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>`,
             'croissant': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
                     <path d="M12 39C9 33 13 24 21 21C25 17 39 17 43 21C51 24 55 33 52 39C49 44 43 43 40 40C35 42 29 42 24 40C21 43 15 44 12 39Z" fill="#F2C38B" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
                     <path d="M22 21C20 27 21 34 24 40M42 21C44 27 43 34 40 40" stroke="#4A3525" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M15 27C15 31 15 35 17 38M49 27C49 31 49 35 47 38" stroke="#D99B58" stroke-width="2" stroke-linecap="round"/>
                     <circle cx="28.5" cy="30.5" r="1.4" fill="#4A3525"/><circle cx="35.5" cy="30.5" r="1.4" fill="#4A3525"/>
                     <ellipse cx="26" cy="33" rx="2.1" ry="1.2" fill="#F4A6B8"/><ellipse cx="38" cy="33" rx="2.1" ry="1.2" fill="#F4A6B8"/>
                     <path d="M30.8 32.5Q32 34 33.2 32.5" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M29 12L30 14M34 11L34 13.5M39 12L38 14" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M14 48L15.2 46L16.4 48L18.4 49.2L16.4 50.4L15.2 52.4L14 50.4L12 49.2Z" fill="#FDE68A" stroke="#4A3525" stroke-width="1.1"/>
                 </svg>`,
             'boba': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
@@ -663,17 +677,25 @@
                     <path d="M20 22H44L41 52C40.8 53.5 39.5 54.5 38 54.5H26C24.5 54.5 23.2 53.5 23 52L20 22Z" fill="#FFFDF7" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
                     <path d="M21 29H43L41 52C40.8 53.5 39.5 54.5 38 54.5H26C24.5 54.5 23.2 53.5 23 52L21 29Z" fill="#E9C79E"/>
                     <path d="M18 22H46" stroke="#4A3525" stroke-width="2.4" stroke-linecap="round"/>
-                    <circle cx="27" cy="50" r="2.2" fill="#5C3D2E"/><circle cx="32" cy="51" r="2.2" fill="#5C3D2E"/><circle cx="37" cy="50" r="2.2" fill="#5C3D2E"/>
+                    <circle cx="27" cy="50" r="2.2" fill="#5C3D2E"/><circle cx="32" cy="51" r="2.2" fill="#5C3D2E"/>
+                    <circle cx="37" cy="50" r="2.2" fill="#5C3D2E"/><circle cx="29.5" cy="46.5" r="2" fill="#5C3D2E"/>
+                    <circle cx="35" cy="46.5" r="2" fill="#5C3D2E"/>
                     <circle cx="28" cy="36" r="1.4" fill="#4A3525"/><circle cx="36" cy="36" r="1.4" fill="#4A3525"/>
                     <ellipse cx="25.5" cy="38.5" rx="2" ry="1.1" fill="#F4A6B8"/><ellipse cx="38.5" cy="38.5" rx="2" ry="1.1" fill="#F4A6B8"/>
                     <path d="M30.8 38Q32 39.5 33.2 38" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M14 27C14 25.5 16 25.5 16 27C16 25.5 18 25.5 18 27C18 28.8 16 30.2 16 30.2C16 30.2 14 28.8 14 27Z" fill="#F4A6B8" stroke="#4A3525" stroke-width="1.1"/>
+                    <circle cx="49" cy="34" r="1.5" fill="#FDE68A" stroke="#4A3525" stroke-width="1"/>
                 </svg>`,
             'sushi': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
                     <rect x="15" y="30" width="34" height="17" rx="8" fill="#FFFDF7" stroke="#4A3525" stroke-width="2.2"/>
                     <path d="M13 31C13 23 21 19 32 19C43 19 51 23 51 31C51 34 46 35 42 33C36 31 28 31 22 33C18 35 13 34 13 31Z" fill="#FA9E82" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M21 22C23 25 23 28 22 31M32 20C34 24 34 27 33 30M42 22C44 25 44 28 43 31" stroke="#FFF3E6" stroke-width="2" stroke-linecap="round"/>
                     <rect x="28" y="19" width="8" height="28" rx="1.5" fill="#688B6E" stroke="#4A3525" stroke-width="2"/>
                     <circle cx="21" cy="40" r="1.3" fill="#4A3525"/><circle cx="43" cy="40" r="1.3" fill="#4A3525"/>
+                    <ellipse cx="19" cy="42" rx="1.8" ry="1" fill="#F4A6B8"/><ellipse cx="45" cy="42" rx="1.8" ry="1" fill="#F4A6B8"/>
+                    <path d="M48 13L49.2 11L50.4 13L52.4 14.2L50.4 15.4L49.2 17.4L48 15.4L46 14.2Z" fill="#FDE68A" stroke="#4A3525" stroke-width="1.1"/>
+                    <path d="M11 21L13 22M11 45L13 44" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>`,
             'onigiri': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
@@ -681,20 +703,31 @@
                     <path d="M23 39H41V51H23V39Z" fill="#5D8266" stroke="#4A3525" stroke-width="2" stroke-linejoin="round"/>
                     <circle cx="27" cy="31" r="1.5" fill="#4A3525"/><circle cx="37" cy="31" r="1.5" fill="#4A3525"/>
                     <ellipse cx="24" cy="33.5" rx="2.2" ry="1.2" fill="#F4A6B8"/><ellipse cx="40" cy="33.5" rx="2.2" ry="1.2" fill="#F4A6B8"/>
+                    <path d="M30.5 33Q32 34.8 33.5 33" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M15 22L16.3 19.5L17.6 22L20.1 23.3L17.6 24.6L16.3 27.1L15 24.6L12.5 23.3Z" fill="#FAD2DF" stroke="#4A3525" stroke-width="1.1"/>
+                    <circle cx="49" cy="23" r="1.6" fill="#FDE68A" stroke="#4A3525" stroke-width="1"/>
                 </svg>`,
             'icecream': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
                     <path d="M22 33L32 55L42 33Z" fill="#E8BA82" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M26 37L36 45M38 37L28 45" stroke="#C58F52" stroke-width="1.5" stroke-linecap="round"/>
                     <path d="M18 31C18 22 24 16 32 16C40 16 46 22 46 31C46 34 43 35 40 34C37 33 35 35 32 35C29 35 27 33 24 34C21 35 18 34 18 31Z" fill="#FAD2DF" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
                     <circle cx="32" cy="13" r="3.5" fill="#F28B82" stroke="#4A3525" stroke-width="1.8"/>
+                    <path d="M33 10C34 7 37 7 38 8" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
                     <circle cx="27.5" cy="26" r="1.4" fill="#4A3525"/><circle cx="36.5" cy="26" r="1.4" fill="#4A3525"/>
+                    <ellipse cx="25" cy="28.5" rx="2" ry="1.1" fill="#F28B82" opacity="0.75"/><ellipse cx="39" cy="28.5" rx="2" ry="1.1" fill="#F28B82" opacity="0.75"/>
+                    <path d="M30.8 28Q32 29.5 33.2 28" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M13 22L15 23M49 22L51 21" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>`,
             'fuji': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
                     <circle cx="47" cy="17" r="5.5" fill="#FDE68A" stroke="#4A3525" stroke-width="1.8"/>
+                    <path d="M13 24C13 21.8 15 20.5 17 21C18 19 21.5 19 22.5 21C24.5 20.5 26 22 26 24C26 25.8 24.5 27 22.5 27H16.5C14.5 27 13 25.8 13 24Z" fill="#FFFDF7" stroke="#4A3525" stroke-width="1.6"/>
                     <path d="M9 50L25 22H39L55 50H9Z" fill="#9EC5DF" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
                     <path d="M25 22H39L43 29.5L39.5 28L36 31L32 28L28 31L24.5 28L21 29.5L25 22Z" fill="#FFFDF7" stroke="#4A3525" stroke-width="1.8" stroke-linejoin="round"/>
                     <circle cx="27.5" cy="39" r="1.5" fill="#4A3525"/><circle cx="36.5" cy="39" r="1.5" fill="#4A3525"/>
+                    <ellipse cx="24.5" cy="41.5" rx="2.2" ry="1.2" fill="#F4A6B8"/><ellipse cx="39.5" cy="41.5" rx="2.2" ry="1.2" fill="#F4A6B8"/>
+                    <path d="M30.5 41Q32 42.8 33.5 41" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>`,
             'sakura': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
@@ -706,52 +739,106 @@
                         <path d="M31 31C20 33 12 31 11 26L14 25L12 22C16 19 23 23 31 31Z" fill="#FAD2DF"/>
                     </g>
                     <circle cx="32" cy="32" r="6.5" fill="#FFFDF7" stroke="#4A3525" stroke-width="1.8"/>
+                    <circle cx="29.8" cy="31.5" r="1.2" fill="#4A3525"/><circle cx="34.2" cy="31.5" r="1.2" fill="#4A3525"/>
+                    <path d="M31 33.5Q32 34.7 33 33.5" stroke="#4A3525" stroke-width="1.3" stroke-linecap="round"/>
+                    <circle cx="15" cy="14" r="1.8" fill="#FAD2DF" stroke="#4A3525" stroke-width="1"/>
+                    <circle cx="50" cy="44" r="1.8" fill="#FDE68A" stroke="#4A3525" stroke-width="1"/>
                 </svg>`,
             'onsen': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
-                    <path d="M23 26C21 22 25 18 23 14M32 24C30 20 34 15 32 11M41 26C39 22 43 18 41 14" stroke="#E88D8D" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M23 26C21 22 25 18 23 14" stroke="#E88D8D" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M32 24C30 20 34 15 32 11" stroke="#E88D8D" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M41 26C39 22 43 18 41 14" stroke="#E88D8D" stroke-width="2.4" stroke-linecap="round"/>
                     <ellipse cx="32" cy="34" rx="20" ry="6" fill="#CBE8EC" stroke="#4A3525" stroke-width="2"/>
                     <path d="M12 34L16 50C16.5 52 18.5 53 21 53H43C45.5 53 47.5 52 48 50L52 34" fill="#E6B89C" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
+                    <circle cx="27" cy="43" r="1.4" fill="#4A3525"/><circle cx="37" cy="43" r="1.4" fill="#4A3525"/>
+                    <ellipse cx="24" cy="45.2" rx="2.1" ry="1.1" fill="#F4A6B8"/><ellipse cx="40" cy="45.2" rx="2.1" ry="1.1" fill="#F4A6B8"/>
+                    <path d="M30.5 45Q32 46.5 33.5 45" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>`,
             'lantern': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
                     <path d="M32 8V14M32 48V55" stroke="#4A3525" stroke-width="2.2" stroke-linecap="round"/>
+                    <rect x="24" y="13" width="16" height="4" rx="1.5" fill="#F6E2B3" stroke="#4A3525" stroke-width="1.8"/>
+                    <rect x="24" y="45" width="16" height="4" rx="1.5" fill="#F6E2B3" stroke="#4A3525" stroke-width="1.8"/>
                     <rect x="17" y="17" width="30" height="28" rx="12" fill="#F4978E" stroke="#4A3525" stroke-width="2.2"/>
+                    <path d="M24 17C22 25 22 37 24 45M40 17C42 25 42 37 40 45" stroke="#4A3525" stroke-width="1.4" opacity="0.45"/>
                     <circle cx="28" cy="30" r="1.4" fill="#4A3525"/><circle cx="36" cy="30" r="1.4" fill="#4A3525"/>
+                    <ellipse cx="25.5" cy="32.5" rx="2" ry="1.1" fill="#FAD2DF"/><ellipse cx="38.5" cy="32.5" rx="2" ry="1.1" fill="#FAD2DF"/>
+                    <path d="M30.8 32Q32 33.5 33.2 32" stroke="#4A3525" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M11 26L13 27M11 35L13 34M51 27L53 26M51 34L53 35" stroke="#4A3525" stroke-width="1.6" stroke-linecap="round"/>
                 </svg>`,
             'tram': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
                     <path d="M24 16L32 10L40 16" stroke="#4A3525" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     <rect x="16" y="16" width="32" height="33" rx="7" fill="#FFFDF7" stroke="#4A3525" stroke-width="2.2"/>
                     <path d="M16 32H48V42C48 45.8 44.8 49 41 49H23C19.2 49 16 45.8 16 42V32Z" fill="#B8DEC9" stroke="#4A3525" stroke-width="2"/>
+                    <rect x="21" y="21" width="9" height="7" rx="1.5" fill="#D8EEF5" stroke="#4A3525" stroke-width="1.6"/>
+                    <rect x="34" y="21" width="9" height="7" rx="1.5" fill="#D8EEF5" stroke="#4A3525" stroke-width="1.6"/>
+                    <circle cx="32" cy="37" r="2.8" fill="#FDE68A" stroke="#4A3525" stroke-width="1.6"/>
+                    <circle cx="24" cy="42" r="1.3" fill="#4A3525"/><circle cx="40" cy="42" r="1.3" fill="#4A3525"/>
+                    <ellipse cx="21.5" cy="44" rx="1.8" ry="1" fill="#F4A6B8"/><ellipse cx="42.5" cy="44" rx="1.8" ry="1" fill="#F4A6B8"/>
+                    <path d="M12 52H52" stroke="#4A3525" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 3"/>
                 </svg>`,
             'ferris': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
                     <path d="M21 52L32 30L43 52M17 52H47" stroke="#4A3525" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     <circle cx="32" cy="28" r="16" stroke="#4A3525" stroke-width="2.2"/>
+                    <path d="M32 12V44M16 28H48M21 17L43 39M43 17L21 39" stroke="#4A3525" stroke-width="1.4" opacity="0.55"/>
+                    <rect x="29" y="8" width="6" height="5" rx="2" fill="#FAD2DF" stroke="#4A3525" stroke-width="1.5"/>
+                    <rect x="45" y="25" width="6" height="5" rx="2" fill="#FDE68A" stroke="#4A3525" stroke-width="1.5"/>
+                    <rect x="13" y="25" width="6" height="5" rx="2" fill="#CFE6F0" stroke="#4A3525" stroke-width="1.5"/>
                     <circle cx="32" cy="28" r="6.5" fill="#FFFDF7" stroke="#4A3525" stroke-width="2"/>
+                    <circle cx="30" cy="27.5" r="1.1" fill="#4A3525"/><circle cx="34" cy="27.5" r="1.1" fill="#4A3525"/>
+                    <path d="M31 29.5Q32 30.6 33 29.5" stroke="#4A3525" stroke-width="1.3" stroke-linecap="round"/>
                 </svg>`,
             'balloon': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
                     <path d="M32 10C21 10 15 18 15 27C15 35 23 41 26 44H38C41 41 49 35 49 27C49 18 43 10 32 10Z" fill="#FAD2DF" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M32 10C26 10 24 18 24 27C24 35 27 41 29 44H35C37 41 40 35 40 27C40 18 38 10 32 10Z" fill="#FFFDF7" stroke="#4A3525" stroke-width="1.6"/>
                     <rect x="27" y="47" width="10" height="7" rx="1.5" fill="#D9A773" stroke="#4A3525" stroke-width="2"/>
+                    <path d="M28 44V47M36 44V47" stroke="#4A3525" stroke-width="1.8"/>
+                    <circle cx="28.5" cy="26" r="1.4" fill="#4A3525"/><circle cx="35.5" cy="26" r="1.4" fill="#4A3525"/>
+                    <ellipse cx="26" cy="28.5" rx="1.9" ry="1.1" fill="#F4A6B8"/><ellipse cx="38" cy="28.5" rx="1.9" ry="1.1" fill="#F4A6B8"/>
+                    <path d="M30.8 28Q32 29.4 33.2 28" stroke="#4A3525" stroke-width="1.4" stroke-linecap="round"/>
                 </svg>`,
             'maple': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
                     <path d="M32 10L36 22L47 18L43 29L52 34L41 40L43 46L32 43L21 46L23 40L12 34L21 29L17 18L28 22L32 10Z" fill="#F6B273" stroke="#4A3525" stroke-width="2.2" stroke-linejoin="round"/>
                     <path d="M32 43V53" stroke="#4A3525" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="28.5" cy="31" r="1.4" fill="#4A3525"/><circle cx="35.5" cy="31" r="1.4" fill="#4A3525"/>
+                    <ellipse cx="26" cy="33.5" rx="1.9" ry="1.1" fill="#F28B82"/><ellipse cx="38" cy="33.5" rx="1.9" ry="1.1" fill="#F28B82"/>
+                    <path d="M30.8 33Q32 34.4 33.2 33" stroke="#4A3525" stroke-width="1.4" stroke-linecap="round"/>
+                    <circle cx="16" cy="46" r="1.6" fill="#FDE68A" stroke="#4A3525" stroke-width="1"/>
+                    <circle cx="49" cy="14" r="1.6" fill="#FAD2DF" stroke="#4A3525" stroke-width="1"/>
                 </svg>`,
             'camera': (size = 54) => `
                 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" class="doodle-sticker-shadow">
+                    <rect x="19" y="16" width="8" height="4" rx="1.5" fill="#F4A6B8" stroke="#4A3525" stroke-width="1.8"/>
+                    <path d="M26 20L28 15H36L38 20" fill="#CFE6F0" stroke="#4A3525" stroke-width="2" stroke-linejoin="round"/>
                     <rect x="13" y="20" width="38" height="28" rx="6" fill="#FFFDF7" stroke="#4A3525" stroke-width="2.2"/>
+                    <path d="M13 28H51" stroke="#4A3525" stroke-width="1.6"/>
+                    <rect x="41" y="23" width="6" height="3.5" rx="1" fill="#FDE68A" stroke="#4A3525" stroke-width="1.3"/>
                     <circle cx="32" cy="36" r="8.5" fill="#CFE6F0" stroke="#4A3525" stroke-width="2.2"/>
+                    <circle cx="29.5" cy="35" r="1.4" fill="#4A3525"/><circle cx="34.5" cy="35" r="1.4" fill="#4A3525"/>
+                    <ellipse cx="27.5" cy="37.2" rx="1.6" ry="0.9" fill="#F4A6B8"/><ellipse cx="36.5" cy="37.2" rx="1.6" ry="0.9" fill="#F4A6B8"/>
+                    <path d="M31 37.2Q32 38.4 33 37.2" stroke="#4A3525" stroke-width="1.3" stroke-linecap="round"/>
+                    <path d="M48 11L49.2 9L50.4 11L52.4 12.2L50.4 13.4L49.2 15.4L48 13.4L46 12.2Z" fill="#FDE68A" stroke="#4A3525" stroke-width="1.1"/>
                 </svg>`
         };
 
         const VISUAL_DOODLE_LIBRARY = [
-            { group: '手繪美食甜點', keys: ['dango', 'ramen', 'croissant', 'boba', 'sushi', 'onigiri', 'icecream'] },
-            { group: '手繪風景自然', keys: ['fuji', 'sakura', 'maple', 'onsen'] },
-            { group: '手繪旅行與紀念', keys: ['lantern', 'tram', 'ferris', 'balloon', 'camera'] }
+            {
+                group: '手繪美食甜點',
+                keys: ['dango', 'ramen', 'croissant', 'boba', 'sushi', 'onigiri', 'icecream']
+            },
+            {
+                group: '手繪風景自然',
+                keys: ['fuji', 'sakura', 'maple', 'onsen']
+            },
+            {
+                group: '手繪旅行與紀念',
+                keys: ['lantern', 'tram', 'ferris', 'balloon', 'camera']
+            }
         ];
 
         const SPECIALTY_KEYWORD_MAP = [
@@ -775,16 +862,28 @@
 
         const STICKER_DEFINITIONS = {
             'sp-custom-badge': {
-                category: 'specialties', label: '自定義特色徽章',
+                category: 'specialties',
+                label: '自定義特色徽章',
                 render: (opts) => {
                     const color = opts.color || '#9A4141';
-                    const iconHtml = (opts.customIconKey && DOODLE_SVGS[opts.customIconKey]) ? DOODLE_SVGS[opts.customIconKey](32) : `<span class="text-lg leading-none">${escapeHTML(opts.customEmoji || '🍡')}</span>`;
-                    return `<div class="border-2 rounded-xl px-2.5 py-1 shadow-sm flex items-center gap-2 bg-white/95" style="border-color: ${color}; background-color: ${hexToRgba(color, 0.08)};">${iconHtml}<div class="text-left leading-tight"><span class="block text-[11px] font-bold" style="color: ${color};">${escapeHTML(opts.customZh || '宇治抹茶團子')}</span><span class="block text-[8px] font-mono text-stone-600 uppercase">${escapeHTML(opts.customEn || 'LOCAL FEATURE')}</span></div></div>`;
+                    const iconHtml = (opts.customIconKey && DOODLE_SVGS[opts.customIconKey])
+                        ? DOODLE_SVGS[opts.customIconKey](32)
+                        : `<span class="text-lg leading-none">${escapeHTML(opts.customEmoji || '🍡')}</span>`;
+                    const zh = escapeHTML(opts.customZh || '宇治抹茶團子');
+                    const en = escapeHTML(opts.customEn || 'LOCAL FEATURE');
+                    return `<div class="border-2 rounded-xl px-2.5 py-1 shadow-sm flex items-center gap-2 bg-white/95" style="border-color: ${color}; background-color: ${hexToRgba(color, 0.08)};">${iconHtml}<div class="text-left leading-tight"><span class="block text-[11px] font-bold" style="color: ${color};">${zh}</span><span class="block text-[8px] font-mono text-stone-600 uppercase">${en}</span></div></div>`;
                 }
             },
             'sp-custom-single': {
-                category: 'specialties', label: '自定義手繪貼紙',
-                render: (opts) => (opts.customIconKey && DOODLE_SVGS[opts.customIconKey]) ? DOODLE_SVGS[opts.customIconKey](56) : `<span class="inline-block text-4xl leading-none select-none">${escapeHTML(opts.customEmoji || '🍡')}</span>`
+                category: 'specialties',
+                label: '自定義手繪貼紙',
+                render: (opts) => {
+                    if (opts.customIconKey && DOODLE_SVGS[opts.customIconKey]) {
+                        return DOODLE_SVGS[opts.customIconKey](56);
+                    }
+                    const emoji = escapeHTML(opts.customEmoji || '🍡');
+                    return `<span class="inline-block text-4xl leading-none select-none">${emoji}</span>`;
+                }
             },
             'sp-dango': { category: 'specialties', label: '三色團子', render: () => DOODLE_SVGS.dango(54) },
             'sp-ramen': { category: 'specialties', label: '暖呼呼拉麵', render: () => DOODLE_SVGS.ramen(54) },
@@ -802,16 +901,242 @@
             'sp-balloon': { category: 'specialties', label: '條紋熱氣球', render: () => DOODLE_SVGS.balloon(54) },
             'sp-maple': { category: 'specialties', label: '秋日楓葉', render: () => DOODLE_SVGS.maple(54) },
             'sp-camera': { category: 'specialties', label: '復古底片機', render: () => DOODLE_SVGS.camera(54) },
-            'hw-script': { category: 'handwriting', label: '經典草寫印記', render: (opts) => `<span class="font-hand text-3xl font-bold tracking-wide" style="color: ${opts.color || '#9A4141'};">${escapeHTML(opts.customText || 'Wanderlust.')}</span>` },
-            'hw-underline': { category: 'handwriting', label: '虛線底線草寫', render: (opts) => `<span class="font-hand text-2xl font-bold px-1.5 border-b-2 border-dashed" style="color: ${opts.color || '#2C4A52'}; border-color: ${opts.color || '#2C4A52'};">${escapeHTML(opts.customText || 'Bon Voyage!')}</span>` },
-            'hw-highlight': { category: 'handwriting', label: '柔霧底色手寫', render: (opts) => `<span class="font-hand text-2xl font-bold px-2.5 py-0.5 rounded-xs" style="color: ${opts.color || '#9A4141'}; background-color: ${hexToRgba(opts.color || '#9A4141', 0.16)};">${escapeHTML(opts.customText || 'Collect Moments')}</span>` },
-            'hw-pill': { category: 'handwriting', label: '圓框印章英字', render: (opts) => `<span class="font-hand text-2xl font-bold px-3 py-0.5 rounded-full border-2 bg-white/95" style="color: ${opts.color || '#2C4A52'}; border-color: ${opts.color || '#2C4A52'};">${escapeHTML(opts.customText || 'Day 01 ✦')}</span>` },
-            'ul-wavy': { category: 'underlines', label: '波浪手繪底線', render: (opts) => `<svg width="160" height="16" viewBox="0 0 160 16" fill="none"><path d="M2 10C15 3 28 15 41 9C54 3 67 15 80 9C93 3 106 15 119 9C132 3 145 15 158 9" stroke="${opts.color || '#9A4141'}" stroke-width="2.6" stroke-linecap="round"/></svg>` },
-            'ul-brush': { category: 'underlines', label: '半透明螢光筆刷', render: (opts) => `<div class="w-40 h-3.5 rounded-xs -rotate-1" style="background-color: ${hexToRgba(opts.color || '#D97706', 0.35)};"></div>` },
-            'lm-fuji': { category: 'landmarks', label: '日本・富士山', render: (opts) => `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${opts.color || '#2C4A52'};"><span class="block text-[9px] font-mono font-bold" style="color: ${opts.color || '#2C4A52'};">JAPAN・MT.FUJI</span></div>` },
-            'lm-torii': { category: 'landmarks', label: '日本・神社鳥居', render: (opts) => `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${opts.color || '#9A4141'};"><span class="block text-[9px] font-mono font-bold" style="color: ${opts.color || '#9A4141'};">KYOTO TORII</span></div>` },
-            'st-airmail': { category: 'stamps', label: 'AIR MAIL 航空郵戳', render: (opts) => `<div class="border-2 bg-white/95 px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase whitespace-nowrap" style="border-color: ${opts.color || '#9A4141'}; color: ${opts.color || '#9A4141'};">AIR MAIL ✈ 2026</div>` },
-            'st-tape-solid': { category: 'stamps', label: '手撕純色紙膠帶', render: (opts) => `<div class="w-28 h-6 border shadow-2xs" style="background-color: ${hexToRgba(opts.color || '#D97706', 0.28)}; border-color: ${hexToRgba(opts.color || '#D97706', 0.55)};"></div>` }
+
+            'hw-script': {
+                category: 'handwriting',
+                label: '經典草寫印記',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    const txt = escapeHTML(opts.customText || 'Wanderlust.');
+                    return `<span class="font-hand text-3xl font-bold tracking-wide drop-shadow-2xs" style="color: ${color};">${txt}</span>`;
+                }
+            },
+            'hw-underline': {
+                category: 'handwriting',
+                label: '虛線底線草寫',
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    const txt = escapeHTML(opts.customText || 'Bon Voyage!');
+                    return `<span class="font-hand text-2xl font-bold px-1.5 border-b-2 border-dashed" style="color: ${color}; border-color: ${color};">${txt}</span>`;
+                }
+            },
+            'hw-highlight': {
+                category: 'handwriting',
+                label: '柔霧底色手寫',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    const txt = escapeHTML(opts.customText || 'Collect Moments');
+                    return `<span class="font-hand text-2xl font-bold px-2.5 py-0.5 rounded-xs" style="color: ${color}; background-color: ${hexToRgba(color, 0.16)};">${txt}</span>`;
+                }
+            },
+            'hw-pill': {
+                category: 'handwriting',
+                label: '圓框印章英字',
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    const txt = escapeHTML(opts.customText || 'Day 01 ✦');
+                    return `<span class="font-hand text-2xl font-bold px-3 py-0.5 rounded-full border-2 bg-white/95 shadow-2xs" style="color: ${color}; border-color: ${color};">${txt}</span>`;
+                }
+            },
+            'hw-stampbox': {
+                category: 'handwriting',
+                label: '雙線方框標語',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    const txt = escapeHTML(opts.customText || 'Best Trip Ever');
+                    return `<span class="font-hand text-2xl font-bold px-2.5 py-0.5 border-y-2 bg-white/90" style="color: ${color}; border-color: ${color};">${txt}</span>`;
+                }
+            },
+            'hw-heart': {
+                category: 'handwriting',
+                label: '愛心手寫隨筆',
+                render: (opts) => {
+                    const color = opts.color || '#BE185D';
+                    const txt = escapeHTML(opts.customText || 'Sweet Memory');
+                    return `<span class="font-hand text-3xl font-bold" style="color: ${color};">${txt} ♥</span>`;
+                }
+            },
+
+            'ul-wavy': {
+                category: 'underlines',
+                label: '波浪手繪底線',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<svg width="160" height="16" viewBox="0 0 160 16" fill="none"><path d="M2 10C15 3 28 15 41 9C54 3 67 15 80 9C93 3 106 15 119 9C132 3 145 15 158 9" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+                }
+            },
+            'ul-brush': {
+                category: 'underlines',
+                label: '半透明螢光筆刷',
+                render: (opts) => {
+                    const color = opts.color || '#D97706';
+                    return `<div class="w-40 h-3.5 rounded-xs -rotate-1" style="background-color: ${hexToRgba(color, 0.35)};"></div>`;
+                }
+            },
+            'ul-double': {
+                category: 'underlines',
+                label: '雙線鋼筆底線',
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<svg width="160" height="14" viewBox="0 0 160 14" fill="none"><path d="M2 5H158" stroke="${color}" stroke-width="2" stroke-linecap="round"/><path d="M12 10H148" stroke="${color}" stroke-width="1.3" stroke-dasharray="4 3"/></svg>`;
+                }
+            },
+            'ul-heartline': {
+                category: 'underlines',
+                label: '愛心花邊底線',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<svg width="150" height="22" viewBox="0 0 150 22" fill="none"><path d="M2 14H58C64 14 66 5 72 5C76 5 77 10 75 13C73 10 74 5 78 5C84 5 86 14 92 14H148" stroke="${color}" stroke-width="2" stroke-linecap="round"/></svg>`;
+                }
+            },
+            'ul-sparkle': {
+                category: 'underlines',
+                label: '星芒分隔線',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<div class="font-mono text-xs tracking-[0.25em] font-bold" style="color: ${color};">✦ ─── ★ ─── ✦</div>`;
+                }
+            },
+            'ul-arrow': {
+                category: 'underlines',
+                label: '手繪指引箭頭',
+                render: (opts) => {
+                    const color = opts.color || '#436B75';
+                    return `<svg width="115" height="24" viewBox="0 0 115 24" fill="none"><path d="M4 16C35 6 72 6 106 14M106 14L96 8M106 14L97 19" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+                }
+            },
+
+            'lm-fuji': {
+                category: 'landmarks',
+                label: '日本・富士山',
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M4 36L24 8H40L60 36H4Z" fill="${color}"/><path d="M24 8L32 18L40 8H24Z" fill="#FFFFFF"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">JAPAN・MT.FUJI</span></div>`;
+                }
+            },
+            'lm-torii': {
+                category: 'landmarks',
+                label: '日本・神社鳥居',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M8 8H56V12H8V8ZM14 16H50V19H14V16ZM20 12H24V36H20V12ZM40 12H44V36H40V12Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">KYOTO TORII</span></div>`;
+                }
+            },
+            'lm-seoul': {
+                category: 'landmarks',
+                label: '韓國・首爾南山塔',
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M32 3V13M24 13H40V18H24V13ZM29 18H35V34H29V18ZM18 34H46V37H18V34Z" stroke="${color}" stroke-width="2" fill="${hexToRgba(color, 0.25)}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">KOREA・SEOUL</span></div>`;
+                }
+            },
+            'lm-bali': {
+                category: 'landmarks',
+                label: '印尼・巴里島善惡門',
+                render: (opts) => {
+                    const color = opts.color || '#B45309';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M12 36L24 8H28V36H12ZM52 36L40 8H36V36H52Z" fill="${color}"/><circle cx="32" cy="24" r="3" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">INDONESIA・BALI</span></div>`;
+                }
+            },
+            'lm-thai': {
+                category: 'landmarks',
+                label: '泰國・曼谷佛塔',
+                render: (opts) => {
+                    const color = opts.color || '#D97706';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M32 4L26 18H38L32 4ZM22 19H42L46 28H18L22 19ZM14 29H50V36H14V29Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">THAILAND・WAT</span></div>`;
+                }
+            },
+            'lm-swiss': {
+                category: 'landmarks',
+                label: '瑞士・阿爾卑斯雪山',
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M6 36L22 12L32 24L44 8L58 36H6Z" fill="${color}"/><path d="M44 8L39 16L44 14L49 16L44 8Z" fill="#FFFFFF"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">SWISS ALPS</span></div>`;
+                }
+            },
+            'lm-france': {
+                category: 'landmarks',
+                label: '法國・巴黎鐵塔',
+                render: (opts) => {
+                    const color = opts.color || '#2B2B2B';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M32 4L26 24L18 36H24L28 28H36L40 36H46L38 24L32 4Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">FRANCE・PARIS</span></div>`;
+                }
+            },
+            'lm-egypt': {
+                category: 'landmarks',
+                label: '埃及・吉薩金字塔',
+                render: (opts) => {
+                    const color = opts.color || '#B45309';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><circle cx="48" cy="11" r="4" fill="${hexToRgba(color, 0.45)}"/><path d="M8 35L26 11L44 35H8ZM34 35L45 19L56 35H34Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">EGYPT・GIZA</span></div>`;
+                }
+            },
+            'lm-australia': {
+                category: 'landmarks',
+                label: '澳洲・雪梨歌劇院',
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M10 32C12 18 22 12 28 12C25 20 26 27 28 32H10ZM26 32C28 16 38 10 44 10C41 19 42 27 44 32H26ZM42 32C44 21 50 17 55 17C53 23 53 28 55 32H42Z" fill="${color}"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">AUSTRALIA</span></div>`;
+                }
+            },
+            'lm-usa': {
+                category: 'landmarks',
+                label: '美國・金門大橋',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<div class="bg-white border-2 rounded-lg px-2.5 py-1.5 shadow-sm text-center" style="border-color: ${color};"><svg class="w-10 h-7 mx-auto" viewBox="0 0 64 40"><path d="M6 28H58M18 10V34M46 10V34M6 24C12 24 16 14 18 10C24 22 40 22 46 10C48 14 52 24 58 24" stroke="${color}" stroke-width="2.2" fill="none"/></svg><span class="block text-[9px] font-mono font-bold mt-0.5" style="color: ${color};">USA・SF BRIDGE</span></div>`;
+                }
+            },
+
+            'st-airmail': {
+                category: 'stamps',
+                label: 'AIR MAIL 航空郵戳',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    return `<div class="border-2 bg-white/95 px-2.5 py-0.5 text-[11px] font-mono font-bold tracking-widest uppercase shadow-2xs whitespace-nowrap" style="border-color: ${color}; color: ${color};">AIR MAIL ✈ 2026</div>`;
+                }
+            },
+            'st-round': {
+                category: 'stamps',
+                label: '圓形紀念郵戳',
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<svg width="74" height="74" viewBox="0 0 84 84" class="overflow-visible drop-shadow-2xs">
+                        <circle cx="42" cy="42" r="39" fill="rgba(255,255,255,0.92)" stroke="${color}" stroke-width="2"/>
+                        <circle cx="42" cy="42" r="33" fill="none" stroke="${color}" stroke-width="1.2" stroke-dasharray="3 2"/>
+                        <line x1="12" y1="30" x2="72" y2="30" stroke="${color}" stroke-width="1"/>
+                        <line x1="12" y1="54" x2="72" y2="54" stroke="${color}" stroke-width="1"/>
+                        <text x="42" y="24" text-anchor="middle" fill="${color}" font-family="monospace" font-size="7.5" font-weight="bold" letter-spacing="1">POSTMARK</text>
+                        <text x="42" y="46" text-anchor="middle" fill="${color}" font-family="serif" font-size="11.5" font-weight="bold">★ 2026 ★</text>
+                        <text x="42" y="65" text-anchor="middle" fill="${color}" font-family="monospace" font-size="6.8" font-weight="bold" letter-spacing="0.8">VERIFIED</text>
+                    </svg>`;
+                }
+            },
+            'st-wanderpass': {
+                category: 'stamps',
+                label: '漫遊通行印章',
+                render: (opts) => {
+                    const color = opts.color || '#2C4A52';
+                    return `<div class="border-2 border-dashed bg-white/95 px-2.5 py-1 text-[10px] font-mono font-bold tracking-wider uppercase whitespace-nowrap" style="border-color: ${color}; color: ${color};">WANDERLUST ★ PASSED</div>`;
+                }
+            },
+            'st-tape-solid': {
+                category: 'stamps',
+                label: '手撕純色紙膠帶',
+                render: (opts) => {
+                    const color = opts.color || '#D97706';
+                    return `<div class="w-28 h-6 border shadow-2xs" style="background-color: ${hexToRgba(color, 0.28)}; border-color: ${hexToRgba(color, 0.55)};"></div>`;
+                }
+            },
+            'st-tape-stripe': {
+                category: 'stamps',
+                label: '斜紋和紙膠帶',
+                render: (opts) => {
+                    const color = opts.color || '#9A4141';
+                    const c1 = hexToRgba(color, 0.28);
+                    const c2 = hexToRgba(color, 0.10);
+                    return `<div class="w-28 h-6 border shadow-2xs" style="border-color: ${hexToRgba(color, 0.5)}; background: repeating-linear-gradient(45deg, ${c1}, ${c1} 6px, ${c2} 6px, ${c2} 12px);"></div>`;
+                }
+            }
         };
 
         let selectedTripMeta = {
@@ -830,6 +1155,7 @@
         let storyBlocks = [];
         let placedDecorations = [];
         let selectedStickerUid = null;
+
         let activeStickerTab = 'specialties';
         let activeStickerColor = '#9A4141';
         let customHandwritingText = 'Wanderlust.';
@@ -841,12 +1167,7 @@
             renderMyJournalsPage();
         });
 
-        // ✅ 已整合：優先從 Firebase Firestore 讀取
         function getAllJournals() {
-            if (typeof window.__cloudGetJournals === 'function') {
-                const list = window.__cloudGetJournals();
-                if (list && list.length > 0) return list;
-            }
             return JSON.parse(localStorage.getItem(JOURNALS_STORAGE_KEY) || '[]');
         }
 
@@ -878,7 +1199,8 @@
             const s = new Date(startDate);
             const e = new Date(endDate);
             const diffDays = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
-            return diffDays <= 1 ? '共 1 天' : `共 ${diffDays} 天 ${diffDays - 1} 夜`;
+            if (diffDays <= 1) return '共 1 天';
+            return `共 ${diffDays} 天 ${diffDays - 1} 夜`;
         }
 
         function updateTripDurationBadge() {
@@ -904,11 +1226,10 @@
 
         function renderMyJournalsPage() {
             const currentUser = localStorage.getItem('currentUser');
-            const fbUser = typeof window.__getCurrentFirebaseUser === 'function' ? window.__getCurrentFirebaseUser() : null;
             const notLoggedInBox = document.getElementById('not-logged-in-box');
             const loggedInArea = document.getElementById('logged-in-journal-area');
 
-            if (!currentUser && !fbUser) {
+            if (!currentUser) {
                 notLoggedInBox.classList.remove('hidden');
                 loggedInArea.classList.add('hidden');
                 return;
@@ -919,16 +1240,16 @@
 
             const allJournals = getAllJournals();
             const myJournals = allJournals
-                .filter(item => item.authorName === currentUser || (fbUser && item.authorUid === fbUser.uid))
-                .sort((a, b) => new Date(b.startDate || b.travelDate || 0) - new Date(a.startDate || a.travelDate || 0));
+                .filter(item => item.authorName === currentUser)
+                .sort((a, b) => new Date(b.startDate || b.travelDate) - new Date(a.startDate || a.travelDate));
 
             document.getElementById('count-all').textContent = myJournals.length;
-            document.getElementById('count-public').textContent = myJournals.filter(j => j.isPublic !== false).length;
-            document.getElementById('count-private').textContent = myJournals.filter(j => j.isPublic === false).length;
+            document.getElementById('count-public').textContent = myJournals.filter(j => j.isPublic).length;
+            document.getElementById('count-private').textContent = myJournals.filter(j => !j.isPublic).length;
 
             let filtered = myJournals;
-            if (privacyFilter === 'public') filtered = myJournals.filter(j => j.isPublic !== false);
-            if (privacyFilter === 'private') filtered = myJournals.filter(j => j.isPublic === false);
+            if (privacyFilter === 'public') filtered = myJournals.filter(j => j.isPublic);
+            if (privacyFilter === 'private') filtered = myJournals.filter(j => !j.isPublic);
 
             const grid = document.getElementById('my-journals-grid');
             const emptyBox = document.getElementById('my-journal-empty');
@@ -940,6 +1261,7 @@
             }
 
             emptyBox.classList.add('hidden');
+
             const bookThemes = [
                 { spine: 'bg-[#9A4141] border-[#7D3333]', ribbon: 'bg-[#436B75]' },
                 { spine: 'bg-[#2C4A52] border-[#1E353B]', ribbon: 'bg-[#9A4141]' },
@@ -951,93 +1273,153 @@
                 const volNumber = String(idx + 1).padStart(2, '0');
                 const countryLabel = note.country || detectCountryFromTitle(note.destination || note.title);
                 const dateRangeDisplay = formatDateRangeText(note.startDate || note.travelDate, note.endDate);
-                const statusBadge = note.isPublic !== false
+                const statusBadge = note.isPublic
                     ? `<span class="bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-mono font-bold px-2 py-0.5">已公開</span>`
                     : `<span class="bg-stone-100 text-stone-600 border border-stone-300 text-[10px] font-mono font-bold px-2 py-0.5">私人珍藏</span>`;
+
                 const tagsHTML = (note.tags || []).slice(0, 3).map(tag =>
-                    `<span class="bg-[#FAF6EE] border border-dashed border-stone-300 text-stone-600 text-[11px] font-mono px-2 py-0.5">${escapeHTML(tag)}</span>`
+                    `<span class="bg-[#FAF6EE] border border-dashed border-stone-300 text-stone-600 text-[11px] font-mono px-2 py-0.5">${tag}</span>`
                 ).join('');
 
                 return `
                 <article class="journal-book-card bg-[#FFFDF9] border-2 border-stone-300 rounded-l-sm rounded-r-2xl transition-all duration-300 relative flex overflow-visible">
                     <div class="absolute -top-2 right-7 w-4 h-7 ${theme.ribbon} shadow-xs z-20 pointer-events-none"
                          style="clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);"></div>
+
                     <div class="w-5 sm:w-6 ${theme.spine} border-r flex-shrink-0 rounded-l-[2px] flex flex-col justify-between py-6 items-center shadow-inner">
-                        <span class="text-[9px] font-mono text-amber-100/80 tracking-widest [writing-mode:vertical-rl]">MY.${volNumber}</span>
+                        <div class="w-full space-y-1 opacity-40">
+                            <div class="h-[1.5px] bg-amber-100 w-full"></div>
+                            <div class="h-[1px] bg-amber-100 w-full"></div>
+                        </div>
+                        <span class="text-[9px] font-mono text-amber-100/80 tracking-widest [writing-mode:vertical-rl]">
+                            MY.${volNumber}
+                        </span>
+                        <div class="w-full space-y-1 opacity-40">
+                            <div class="h-[1px] bg-amber-100 w-full"></div>
+                            <div class="h-[1.5px] bg-amber-100 w-full"></div>
+                        </div>
                     </div>
+
                     <div class="w-2 bg-gradient-to-r from-stone-300/70 via-stone-100/40 to-transparent flex-shrink-0"></div>
+
                     <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between min-w-0">
                         <div class="space-y-3.5">
                             <div class="flex items-center justify-between gap-2 border-b border-dashed border-stone-300 pb-2">
                                 <span class="text-xs font-mono font-bold text-[#9A4141] truncate">
-                                    <span class="bg-[#9A4141] text-white px-1.5 py-0.5 text-[10px] mr-1">${escapeHTML(countryLabel)}</span>${escapeHTML(note.destination || '')}
+                                    <span class="bg-[#9A4141] text-white px-1.5 py-0.5 text-[10px] mr-1">${countryLabel}</span>${note.destination}
                                 </span>
                                 ${statusBadge}
                             </div>
+
                             <div class="p-2 bg-[#FAF6EE] border border-stone-300 shadow-2xs">
                                 <div class="h-40 overflow-hidden bg-stone-100">
-                                    <img src="${escapeHTML(note.coverUrl || note.coverImg || '')}" alt="${escapeHTML(note.title || '')}" class="w-full h-full object-cover">
+                                    <img src="${note.coverImg}" alt="${note.title}" class="w-full h-full object-cover">
                                 </div>
                                 <div class="pt-1.5 px-1 flex items-center justify-between gap-2">
-                                    <span class="text-[10px] font-mono text-stone-400 flex-shrink-0"><i class="fa-solid fa-heart text-[#9A4141] mr-1"></i>${note.likes || 0}</span>
-                                    <span class="font-mono text-[11px] text-stone-600 truncate">${escapeHTML(dateRangeDisplay)}</span>
+                                    <span class="text-[10px] font-mono text-stone-400 flex-shrink-0">
+                                        <i class="fa-solid fa-heart text-[#9A4141] mr-1"></i>${note.likes || 0}
+                                        <i class="fa-solid fa-comment text-[#436B75] ml-2 mr-1"></i>${(note.comments || []).length}
+                                    </span>
+                                    <span class="font-mono text-[11px] text-stone-600 truncate">${dateRangeDisplay}</span>
                                 </div>
                             </div>
+
                             <div class="space-y-1.5">
-                                <h2 class="text-base sm:text-lg font-bold font-serif text-[#2B2B2B] line-clamp-2" style="font-family: 'Noto Serif TC', serif;">${escapeHTML(note.title || '')}</h2>
-                                <p class="text-xs text-stone-600 leading-relaxed line-clamp-2">${escapeHTML(note.content || '')}</p>
+                                <h2 class="text-base sm:text-lg font-bold font-serif text-[#2B2B2B] line-clamp-2" style="font-family: 'Noto Serif TC', serif;">
+                                    ${note.title}
+                                </h2>
+                                <p class="text-xs text-stone-600 leading-relaxed line-clamp-2">
+                                    ${note.content}
+                                </p>
                             </div>
-                            <div class="flex flex-wrap gap-1.5">${tagsHTML}</div>
+
+                            <div class="flex flex-wrap gap-1.5">
+                                ${tagsHTML}
+                            </div>
                         </div>
+
                         <div class="mt-4 pt-3 border-t border-dashed border-stone-300 flex items-center justify-between gap-2 text-xs font-mono">
-                            <button type="button" onclick="toggleJournalVisibility('${note.id}')" class="px-2.5 py-1.5 bg-[#FAF6EE] hover:bg-stone-200 border border-stone-300 text-stone-700 font-bold transition cursor-pointer">
-                                <i class="fa-solid fa-repeat mr-1 text-[#436B75]"></i>${note.isPublic !== false ? '設為私人' : '設為公開'}
+                            <button type="button" onclick="toggleJournalVisibility('${note.id}')"
+                                class="px-2.5 py-1.5 bg-[#FAF6EE] hover:bg-stone-200 border border-stone-300 text-stone-700 font-bold transition cursor-pointer">
+                                <i class="fa-solid fa-repeat mr-1 text-[#436B75]"></i>${note.isPublic ? '設為私人' : '設為公開'}
                             </button>
+
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="openEditorForEdit('${note.id}')" class="px-3 py-1.5 bg-[#436B75] hover:bg-[#2C4A52] text-white font-bold transition cursor-pointer">
+                                <button type="button" onclick="openEditorForEdit('${note.id}')"
+                                    class="px-3 py-1.5 bg-[#436B75] hover:bg-[#2C4A52] text-white font-bold transition cursor-pointer">
                                     <i class="fa-solid fa-pen mr-1"></i>編輯
                                 </button>
-                                <button type="button" onclick="deleteJournal('${note.id}')" class="px-2.5 py-1.5 bg-white hover:bg-rose-50 border border-stone-300 text-[#9A4141] font-bold transition cursor-pointer">
+                                <button type="button" onclick="deleteJournal('${note.id}')"
+                                    class="px-2.5 py-1.5 bg-white hover:bg-rose-50 border border-stone-300 text-[#9A4141] font-bold transition cursor-pointer">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
-                </article>`;
+                </article>
+                `;
             }).join('');
         }
 
+        // ==========================================
+        // STEP 1：僅讀取「實際已體驗行程」+「自由行日誌」
+        // ==========================================
         function openTripSelectorModal() {
             const currentUser = localStorage.getItem('currentUser');
             if (!currentUser) {
                 openAuthModal('login');
                 return;
             }
+
             const experiencedTrips = JSON.parse(localStorage.getItem(`completed_activities_${currentUser}`) || '[]');
             const listEl = document.getElementById('user-experienced-trips-list');
 
             if (experiencedTrips.length === 0) {
-                listEl.innerHTML = `<div class="col-span-full bg-white border border-dashed border-stone-300 p-5 text-center text-xs font-mono text-stone-500">目前尚無已體驗完成的行程，可直接點選下方「撰寫自由行／自由輸入日誌」！</div>`;
+                listEl.innerHTML = `
+                    <div class="col-span-full bg-white border border-dashed border-stone-300 p-5 text-center space-y-1">
+                        <p class="text-xs font-mono font-bold text-stone-600">目前尚無已體驗完成的跟團／預訂行程紀錄</p>
+                        <p class="text-[11px] font-mono text-stone-400">完成旅程後系統會自動解鎖於此；您也可以直接點選下方「撰寫自由行／自由輸入日誌」記錄個人旅程！</p>
+                    </div>
+                `;
             } else {
                 listEl.innerHTML = experiencedTrips.map((t, i) => {
                     const startDate = t.date || new Date().toISOString().split('T')[0];
-                    const endDate = t.endDate || startDate;
+                    const dayMatch = (t.title || '').match(/(\d+)\s*日/);
+                    const days = dayMatch ? parseInt(dayMatch[1], 10) : 5;
+                    const endObj = new Date(startDate);
+                    endObj.setDate(endObj.getDate() + Math.max(0, days - 1));
+                    const endDate = t.endDate || endObj.toISOString().split('T')[0];
+
                     const tripObj = {
                         id: t.id || `exp-trip-${i}`,
                         tripType: 'experienced',
                         title: t.title || '已體驗行程',
-                        startDate, endDate,
+                        startDate,
+                        endDate,
                         img: t.img || 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80',
                         country: detectCountryFromTitle(t.title || ''),
                         destination: ''
                     };
                     const encoded = encodeURIComponent(JSON.stringify(tripObj));
-                    return `<button type="button" onclick="selectExperiencedTrip('${encoded}')" class="bg-white hover:bg-[#F7ECEB]/60 border border-stone-300 hover:border-[#9A4141] p-3 rounded-lg flex items-center gap-3 text-left transition cursor-pointer">
-                        <img src="${tripObj.img}" class="w-16 h-14 object-cover rounded-xs border border-stone-200 flex-shrink-0">
-                        <div class="min-w-0 flex-1"><span class="text-[10px] font-mono font-bold px-1.5 bg-[#9A4141] text-white">已體驗</span><div class="text-xs font-bold font-serif truncate mt-1">${tripObj.title}</div></div>
-                    </button>`;
+                    return `
+                        <button type="button" onclick="selectExperiencedTrip('${encoded}')"
+                            class="bg-white hover:bg-[#F7ECEB]/60 border border-stone-300 hover:border-[#9A4141] p-3 rounded-lg flex items-center gap-3 text-left transition cursor-pointer group">
+                            <img src="${tripObj.img}" alt="${tripObj.title}" class="w-16 h-14 object-cover rounded-xs border border-stone-200 flex-shrink-0">
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 bg-[#9A4141] text-white">已體驗</span>
+                                    <span class="text-[10px] font-mono text-stone-400 truncate">${startDate} ~ ${endDate}</span>
+                                </div>
+                                <div class="text-xs font-bold font-serif text-[#2B2B2B] group-hover:text-[#9A4141] truncate" style="font-family: 'Noto Serif TC', serif;">
+                                    ${tripObj.title}
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-xs text-stone-300 group-hover:text-[#9A4141]"></i>
+                        </button>
+                    `;
                 }).join('');
             }
+
             const modal = document.getElementById('trip-select-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1064,19 +1446,33 @@
             closeTripSelectorModal();
             const today = new Date().toISOString().split('T')[0];
             openJournalEditorWithMeta({
-                id: 'free-travel', tripType: 'free', title: '自由行／自由輸入日誌',
+                id: 'free-travel',
+                tripType: 'free',
+                title: '自由行／自由輸入日誌',
                 img: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80',
-                startDate: today, endDate: today, country: '日本', destination: ''
+                startDate: today,
+                endDate: today,
+                country: '日本',
+                destination: ''
             });
         }
 
+        // ==========================================
+        // STEP 2：開啟手帳編輯器
+        // ==========================================
         function openJournalEditorWithMeta(trip) {
             editingJournalId = null;
             selectedTripMeta = {
-                id: trip.id, tripType: trip.tripType || 'free', title: trip.title,
-                defaultCover: trip.img, startDate: trip.startDate, endDate: trip.endDate || trip.startDate,
-                country: trip.country || '日本', destination: trip.destination || ''
+                id: trip.id,
+                tripType: trip.tripType || 'free',
+                title: trip.title,
+                defaultCover: trip.img,
+                startDate: trip.startDate,
+                endDate: trip.endDate || trip.startDate,
+                country: trip.country || '日本',
+                destination: trip.destination || ''
             };
+
             currentCoverDataUrl = selectedTripMeta.defaultCover;
             currentTags = ['#城市散步'];
             storyBlocks = [{ type: 'text', text: '' }];
@@ -1092,7 +1488,9 @@
             document.getElementById('editor-start-date').value = selectedTripMeta.startDate;
             document.getElementById('editor-end-date').value = selectedTripMeta.endDate;
             document.getElementById('editor-title').value = trip.tripType === 'experienced' ? `${trip.title}｜旅途手札` : '';
-            document.getElementsByName('journal-visibility').forEach(r => { r.checked = (r.value === 'public'); });
+
+            const radios = document.getElementsByName('journal-visibility');
+            radios.forEach(r => { r.checked = (r.value === 'public'); });
 
             updateTripDurationBadge();
             renderTagPillsUI();
@@ -1109,31 +1507,42 @@
         function openEditorForEdit(journalId) {
             const target = getAllJournals().find(j => j.id === journalId);
             if (!target) return;
+
             editingJournalId = journalId;
             selectedTripMeta = {
-                id: target.tripId || 'free-travel', tripType: target.tripType || 'free',
+                id: target.tripId || 'free-travel',
+                tripType: target.tripType || 'free',
                 title: target.tripTitle || '自由行／自由輸入日誌',
-                defaultCover: target.defaultTripCover || target.coverUrl || target.coverImg,
-                startDate: target.startDate || target.travelDate, endDate: target.endDate || target.startDate || target.travelDate,
+                defaultCover: target.defaultTripCover || target.coverImg,
+                startDate: target.startDate || target.travelDate,
+                endDate: target.endDate || target.startDate || target.travelDate,
                 country: target.country || detectCountryFromTitle(target.destination || target.title),
-                destination: target.destination || ''
+                destination: target.destination
             };
-            currentCoverDataUrl = target.coverUrl || target.coverImg || '';
+
+            currentCoverDataUrl = target.coverImg;
             currentTags = [...(target.tags || [])];
             placedDecorations = JSON.parse(JSON.stringify(target.placedDecorations || []));
             selectedStickerUid = null;
-            storyBlocks = (target.blocks && target.blocks.length > 0) ? JSON.parse(JSON.stringify(target.blocks)) : [{ type: 'text', text: target.content || '' }];
+
+            if (target.blocks && target.blocks.length > 0) {
+                storyBlocks = JSON.parse(JSON.stringify(target.blocks));
+            } else {
+                storyBlocks = [{ type: 'text', text: target.content || '' }];
+            }
 
             document.getElementById('editor-mode-label').textContent = 'EDIT SCRAPBOOK';
             document.getElementById('back-to-trip-btn').classList.add('hidden');
             document.getElementById('linked-trip-badge').textContent = selectedTripMeta.title;
             document.getElementById('editor-cover-preview').src = currentCoverDataUrl;
             document.getElementById('editor-country').value = selectedTripMeta.country;
-            document.getElementById('editor-destination').value = selectedTripMeta.destination;
+            document.getElementById('editor-destination').value = target.destination;
             document.getElementById('editor-start-date').value = selectedTripMeta.startDate;
             document.getElementById('editor-end-date').value = selectedTripMeta.endDate;
-            document.getElementById('editor-title').value = target.title || '';
-            document.getElementsByName('journal-visibility').forEach(r => { r.checked = (r.value === (target.isPublic !== false ? 'public' : 'private')); });
+            document.getElementById('editor-title').value = target.title;
+
+            const radios = document.getElementsByName('journal-visibility');
+            radios.forEach(r => { r.checked = (r.value === (target.isPublic ? 'public' : 'private')); });
 
             updateTripDurationBadge();
             renderTagPillsUI();
@@ -1189,8 +1598,15 @@
             });
         }
 
+        // ==========================================
+        // 主題標籤互動
+        // ==========================================
         function toggleThemeTag(tag) {
-            currentTags = currentTags.includes(tag) ? currentTags.filter(t => t !== tag) : [...currentTags, tag];
+            if (currentTags.includes(tag)) {
+                currentTags = currentTags.filter(t => t !== tag);
+            } else {
+                currentTags.push(tag);
+            }
             renderTagPillsUI();
         }
 
@@ -1199,7 +1615,9 @@
             let raw = input.value.trim().replace(/\s+/g, '');
             if (!raw) return;
             if (!raw.startsWith('#')) raw = '#' + raw;
-            if (!currentTags.includes(raw)) currentTags.push(raw);
+            if (!currentTags.includes(raw)) {
+                currentTags.push(raw);
+            }
             input.value = '';
             renderTagPillsUI();
         }
@@ -1212,23 +1630,41 @@
         function renderTagPillsUI() {
             document.querySelectorAll('.theme-tag-pill').forEach(btn => {
                 const tag = btn.getAttribute('data-tag');
-                btn.className = currentTags.includes(tag)
-                    ? 'theme-tag-pill px-2.5 py-1 text-[11px] font-mono font-bold border border-[#9A4141] bg-[#9A4141] text-white transition cursor-pointer'
-                    : 'theme-tag-pill px-2.5 py-1 text-[11px] font-mono border border-stone-300 bg-[#FAF6EE] text-stone-700 hover:border-[#9A4141] transition cursor-pointer';
+                if (currentTags.includes(tag)) {
+                    btn.className = 'theme-tag-pill px-2.5 py-1 text-[11px] font-mono font-bold border border-[#9A4141] bg-[#9A4141] text-white transition cursor-pointer';
+                } else {
+                    btn.className = 'theme-tag-pill px-2.5 py-1 text-[11px] font-mono border border-stone-300 bg-[#FAF6EE] text-stone-700 hover:border-[#9A4141] transition cursor-pointer';
+                }
             });
-            document.getElementById('selected-tags-container').innerHTML = currentTags.map(tag => `
+
+            const container = document.getElementById('selected-tags-container');
+            container.innerHTML = currentTags.map(tag => `
                 <span class="inline-flex items-center gap-1 bg-[#F7ECEB] border border-[#9A4141]/40 text-[#9A4141] text-[11px] font-mono font-bold px-2 py-0.5">
-                    ${escapeHTML(tag)} <button type="button" onclick="removeTag('${tag}')" class="hover:text-black cursor-pointer">&times;</button>
-                </span>`).join('');
+                    ${tag}
+                    <button type="button" onclick="removeTag('${tag}')" class="hover:text-black cursor-pointer">&times;</button>
+                </span>
+            `).join('');
         }
 
+        // ==========================================
+        // 📖 貼紙書開啟（手機版自動保留底部空間並對齊畫布）
+        // ==========================================
         function toggleStickerBook(open) {
             const drawer = document.getElementById('sticker-book-drawer');
             const form = document.getElementById('journal-editor-form');
+            const sheet = document.getElementById('journal-content-sheet');
+
             if (open) {
                 drawer.classList.remove('hidden');
                 if (form) form.classList.add('pb-[52vh]', 'lg:pb-0');
                 switchStickerTab(activeStickerTab);
+
+                // 手機版開啟貼紙抽屜時，自動將右頁畫布對齊到上方可視範圍
+                if (window.innerWidth < 1024 && sheet) {
+                    setTimeout(() => {
+                        sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 80);
+                }
             } else {
                 drawer.classList.add('hidden');
                 if (form) form.classList.remove('pb-[52vh]', 'lg:pb-0');
@@ -1238,150 +1674,537 @@
         function setActiveStickerColor(colorHex) {
             activeStickerColor = colorHex;
             document.querySelectorAll('.swatch-btn').forEach(btn => {
-                btn.classList.toggle('ring-2', btn.getAttribute('data-color').toLowerCase() === colorHex.toLowerCase());
-                btn.classList.toggle('ring-stone-800', btn.getAttribute('data-color').toLowerCase() === colorHex.toLowerCase());
+                if (btn.getAttribute('data-color').toLowerCase() === colorHex.toLowerCase()) {
+                    btn.classList.add('ring-2', 'ring-stone-800', 'scale-110');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-stone-800', 'scale-110');
+                }
             });
             renderStickerBookBody();
         }
 
         function switchStickerTab(tabKey) {
             activeStickerTab = tabKey;
+            const desktopTabColors = {
+                specialties: 'bg-amber-100 text-[#2B2B2B]',
+                handwriting: 'bg-[#E8CECD] text-[#2B2B2B]',
+                underlines: 'bg-[#E8CECD] text-[#2B2B2B]',
+                landmarks: 'bg-[#D8E4E7] text-[#2B2B2B]',
+                stamps: 'bg-stone-200 text-[#2B2B2B]'
+            };
+
+            // 更新桌機版右側書籤樣式
             document.querySelectorAll('.sticker-tab-btn-desktop').forEach(btn => {
-                btn.className = btn.getAttribute('data-stab') === tabKey
-                    ? 'sticker-tab-btn-desktop px-2 py-3 bg-[#9A4141] text-white text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-[#7D3333] shadow-md cursor-pointer [writing-mode:vertical-rl] tracking-widest'
-                    : 'sticker-tab-btn-desktop px-2 py-3 bg-stone-200 text-[#2B2B2B] text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest';
+                const key = btn.getAttribute('data-stab');
+                if (key === tabKey) {
+                    btn.className = 'sticker-tab-btn-desktop px-2 py-3 bg-[#9A4141] text-white text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-[#7D3333] shadow-md cursor-pointer [writing-mode:vertical-rl] tracking-widest scale-105 transition';
+                } else {
+                    btn.className = `sticker-tab-btn-desktop px-2 py-3 ${desktopTabColors[key]} text-[11px] font-mono font-bold rounded-r-lg border border-l-0 border-stone-300 shadow cursor-pointer [writing-mode:vertical-rl] tracking-widest opacity-85 hover:opacity-100 transition`;
+                }
             });
+
+            // 更新手機版頂部橫向標籤樣式
             document.querySelectorAll('.sticker-tab-btn-mobile').forEach(btn => {
-                btn.className = btn.getAttribute('data-stab') === tabKey
-                    ? 'sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border border-[#9A4141] bg-[#9A4141] text-white whitespace-nowrap cursor-pointer'
-                    : 'sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border border-stone-300 bg-white text-stone-700 whitespace-nowrap cursor-pointer';
+                const key = btn.getAttribute('data-stab');
+                if (key === tabKey) {
+                    btn.className = 'sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border border-[#9A4141] bg-[#9A4141] text-white whitespace-nowrap shadow-2xs cursor-pointer transition';
+                } else {
+                    btn.className = 'sticker-tab-btn-mobile px-2.5 py-1 text-[11px] font-mono font-bold rounded-full border border-stone-300 bg-white text-stone-700 hover:border-[#9A4141] whitespace-nowrap cursor-pointer transition';
+                }
             });
+
             renderStickerBookBody();
+        }
+
+        function renderVisualDoodleLibraryHTML() {
+            return VISUAL_DOODLE_LIBRARY.map(cat => `
+                <div class="space-y-1">
+                    <div class="text-[10px] font-mono font-bold text-stone-500 border-b border-stone-200 pb-0.5">${cat.group}</div>
+                    <div class="grid grid-cols-6 gap-1.5">
+                        ${cat.keys.map(k => `
+                            <button type="button" onclick="selectVisualDoodle('${k}')"
+                                class="p-1 flex items-center justify-center bg-white hover:bg-[#F7ECEB] border border-stone-200 hover:border-[#9A4141] rounded-md cursor-pointer transition hover:scale-105">
+                                ${DOODLE_SVGS[k](30)}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
         }
 
         function renderStickerBookBody() {
             const bodyEl = document.getElementById('sticker-book-body');
-            const currentOpts = { color: activeStickerColor, customText: customHandwritingText.trim() || 'Wanderlust.', customIconKey: customSpecialtyIconKey || 'dango', customZh: customSpecialtyZh.trim() || '當地特色', customEn: customSpecialtyEn.trim() || 'LOCAL FEATURE' };
-            const itemsList = Object.entries(STICKER_DEFINITIONS).filter(([id, def]) => def.category === activeStickerTab && id !== 'sp-custom-badge' && id !== 'sp-custom-single');
-            bodyEl.innerHTML = `<div class="grid ${activeStickerTab === 'specialties' ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-2'} gap-2">${itemsList.map(([id, def]) => `
-                <div draggable="true" ondragstart="handleStickerBookDragStart(event, '${id}')" onclick="addStickerToSheetCenter('${id}')"
-                     class="bg-white hover:bg-[#F7ECEB]/50 border border-stone-300 hover:border-[#9A4141] rounded-lg p-2 flex flex-col items-center justify-center gap-1 cursor-grab shadow-2xs transition min-h-[82px]">
-                    <div class="pointer-events-none">${def.render(currentOpts)}</div>
-                    <span class="text-[10px] font-mono text-stone-500 text-center">${def.label}</span>
-                </div>`).join('')}</div>`;
+            const currentOpts = {
+                color: activeStickerColor,
+                customText: customHandwritingText.trim() || 'Wanderlust.',
+                customIconKey: customSpecialtyIconKey || 'dango',
+                customZh: customSpecialtyZh.trim() || '當地特色',
+                customEn: customSpecialtyEn.trim() || 'LOCAL FEATURE'
+            };
+
+            let topControlHTML = '';
+            let itemsList = [];
+
+            if (activeStickerTab === 'handwriting') {
+                topControlHTML = `
+                    <div class="bg-white border border-stone-300 p-2.5 rounded-lg space-y-1.5 shadow-2xs">
+                        <label class="block text-[11px] font-mono font-bold text-[#9A4141]">
+                            <i class="fa-solid fa-pen-nib mr-1"></i>輸入自訂手寫英文字（下方模板即時預覽）
+                        </label>
+                        <div class="flex gap-1.5">
+                            <input type="text" value="${escapeHTML(customHandwritingText)}"
+                                oninput="updateCustomHandwriting(this.value)"
+                                placeholder="例：Kyoto Autumn / Hello Seoul..."
+                                class="flex-grow px-2.5 py-1.5 bg-[#FAF6EE] border border-stone-300 text-xs font-mono focus:outline-none focus:border-[#9A4141]">
+                            <button type="button" onclick="updateCustomHandwriting('Wanderlust.')"
+                                class="px-2 py-1 bg-stone-100 hover:bg-stone-200 border border-stone-300 text-[10px] font-mono text-stone-600 cursor-pointer">
+                                重設
+                            </button>
+                        </div>
+                    </div>
+                `;
+                itemsList = Object.entries(STICKER_DEFINITIONS).filter(([, def]) => def.category === 'handwriting');
+            } else if (activeStickerTab === 'specialties') {
+                const customSingleHTML = STICKER_DEFINITIONS['sp-custom-single'].render(currentOpts);
+                const customBadgeHTML = STICKER_DEFINITIONS['sp-custom-badge'].render(currentOpts);
+                const selectedBtnSvg = DOODLE_SVGS[customSpecialtyIconKey] ? DOODLE_SVGS[customSpecialtyIconKey](24) : DOODLE_SVGS.dango(24);
+                topControlHTML = `
+                    <div class="bg-white border border-stone-300 p-2.5 rounded-lg space-y-2 shadow-2xs relative">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-mono font-bold text-[#9A4141]">
+                                <i class="fa-solid fa-sparkles mr-1"></i>自定義手繪特色（點選插畫／輸入中文自動配對）
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-12 gap-1.5 items-stretch">
+                            <button type="button" onclick="toggleVisualDoodlePopover()"
+                                title="點擊開啟手繪插畫庫"
+                                class="col-span-3 px-1.5 py-1 bg-[#FAF6EE] hover:bg-[#F7ECEB] border border-stone-300 hover:border-[#9A4141] rounded-xs flex items-center justify-center gap-1 cursor-pointer transition">
+                                <span id="sp-doodle-btn-icon" class="leading-none flex items-center">${selectedBtnSvg}</span>
+                                <i class="fa-solid fa-caret-down text-[10px] text-stone-500"></i>
+                            </button>
+                            <input type="text" id="sp-input-zh" value="${escapeHTML(customSpecialtyZh)}"
+                                oninput="handleCustomSpecialtyZhInput(this.value)"
+                                placeholder="輸入特色名（如：溫泉）" class="col-span-5 px-2 py-1 bg-[#FAF6EE] border border-stone-300 text-xs focus:outline-none focus:border-[#9A4141]">
+                            <input type="text" id="sp-input-en" value="${escapeHTML(customSpecialtyEn)}"
+                                oninput="updateCustomSpecialty()"
+                                placeholder="ENGLISH" class="col-span-4 px-2 py-1 bg-[#FAF6EE] border border-stone-300 text-xs font-mono focus:outline-none focus:border-[#9A4141]">
+                        </div>
+
+                        <div id="doodle-picker-popover" class="hidden bg-[#FFFDF9] border-2 border-[#7A5638] rounded-lg p-2.5 shadow-xl space-y-2 max-h-48 overflow-y-auto z-50">
+                            <div class="flex items-center justify-between border-b border-dashed border-stone-300 pb-1">
+                                <span class="text-[10px] font-mono font-bold text-[#7A5638]">點選暖棕手繪小插畫套用</span>
+                                <button type="button" onclick="toggleVisualDoodlePopover(false)" class="text-[11px] font-mono text-stone-500 hover:text-[#9A4141] cursor-pointer">✕</button>
+                            </div>
+                            ${renderVisualDoodleLibraryHTML()}
+                        </div>
+
+                        <div class="grid grid-cols-12 gap-2 pt-0.5">
+                            <div draggable="true"
+                                 ondragstart="handleStickerBookDragStart(event, 'sp-custom-single')"
+                                 onclick="addStickerToSheetCenter('sp-custom-single')"
+                                 class="col-span-4 bg-[#FAF6EE] hover:bg-[#F7ECEB]/60 border border-dashed border-[#9A4141]/60 rounded-md p-2 flex flex-col items-center justify-center gap-1 cursor-grab active:cursor-grabbing">
+                                <div id="custom-single-live-preview" class="pointer-events-none">${customSingleHTML}</div>
+                                <span class="text-[9px] font-mono text-[#9A4141] font-bold">單貼圖 ➔</span>
+                            </div>
+                            <div draggable="true"
+                                 ondragstart="handleStickerBookDragStart(event, 'sp-custom-badge')"
+                                 onclick="addStickerToSheetCenter('sp-custom-badge')"
+                                 class="col-span-8 bg-[#FAF6EE] hover:bg-[#F7ECEB]/60 border border-dashed border-[#9A4141]/60 rounded-md p-2 flex flex-col items-center justify-center gap-1 cursor-grab active:cursor-grabbing">
+                                <div id="custom-specialty-live-preview" class="pointer-events-none">${customBadgeHTML}</div>
+                                <span class="text-[9px] font-mono text-[#9A4141] font-bold">中英文徽章 ➔</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-[11px] font-mono font-bold text-stone-600 pt-1">預設手繪塗鴉貼紙（點擊或拖曳貼上畫布）：</div>
+                `;
+                itemsList = Object.entries(STICKER_DEFINITIONS).filter(([id, def]) =>
+                    def.category === 'specialties' && id !== 'sp-custom-badge' && id !== 'sp-custom-single'
+                );
+            } else {
+                const catNames = {
+                    underlines: '手繪底線與筆刷（點擊上方配色可換色）',
+                    landmarks: '全站旅遊國家・景點地標貼紙（支援換色）',
+                    stamps: '航空郵戳與和紙膠帶（支援換色）'
+                };
+                topControlHTML = `
+                    <div class="text-[11px] font-mono font-bold text-[#9A4141] border-b border-dashed border-stone-300 pb-1.5">
+                        ${catNames[activeStickerTab] || ''}
+                    </div>
+                `;
+                itemsList = Object.entries(STICKER_DEFINITIONS).filter(([, def]) => def.category === activeStickerTab);
+            }
+
+            const gridCols = activeStickerTab === 'specialties' ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-2';
+            const cardsHTML = itemsList.map(([id, def]) => `
+                <div draggable="true"
+                     ondragstart="handleStickerBookDragStart(event, '${id}')"
+                     onclick="addStickerToSheetCenter('${id}')"
+                     class="bg-white hover:bg-[#F7ECEB]/50 border border-stone-300 hover:border-[#9A4141] rounded-lg p-2 flex flex-col items-center justify-center gap-1 cursor-grab active:cursor-grabbing shadow-2xs transition group min-h-[82px]">
+                    <div class="pointer-events-none transform group-hover:scale-110 transition flex items-center justify-center">
+                        ${def.render(currentOpts)}
+                    </div>
+                    <span class="text-[10px] font-mono text-stone-500 group-hover:text-[#9A4141] text-center leading-tight">${def.label}</span>
+                </div>
+            `).join('');
+
+            bodyEl.innerHTML = `${topControlHTML}<div class="grid ${gridCols} gap-2">${cardsHTML}</div>`;
+        }
+
+        function updateCustomHandwriting(val) {
+            customHandwritingText = val;
+            renderStickerBookBody();
+        }
+
+        function toggleVisualDoodlePopover(forceState) {
+            const popover = document.getElementById('doodle-picker-popover');
+            if (!popover) return;
+            if (typeof forceState === 'boolean') {
+                popover.classList.toggle('hidden', !forceState);
+            } else {
+                popover.classList.toggle('hidden');
+            }
+        }
+
+        function selectVisualDoodle(doodleKey) {
+            customSpecialtyIconKey = doodleKey;
+            const btnIcon = document.getElementById('sp-doodle-btn-icon');
+            if (btnIcon && DOODLE_SVGS[doodleKey]) {
+                btnIcon.innerHTML = DOODLE_SVGS[doodleKey](24);
+            }
+            toggleVisualDoodlePopover(false);
+            updateCustomSpecialty();
+        }
+
+        function matchDoodleByChineseText(text) {
+            if (!text) return null;
+            for (const entry of SPECIALTY_KEYWORD_MAP) {
+                if (entry.keywords.some(kw => text.includes(kw))) {
+                    return entry.key;
+                }
+            }
+            return null;
+        }
+
+        function handleCustomSpecialtyZhInput(val) {
+            customSpecialtyZh = val;
+            const autoMatched = matchDoodleByChineseText(val);
+            if (autoMatched && DOODLE_SVGS[autoMatched]) {
+                customSpecialtyIconKey = autoMatched;
+                const btnIcon = document.getElementById('sp-doodle-btn-icon');
+                if (btnIcon) btnIcon.innerHTML = DOODLE_SVGS[autoMatched](24);
+            }
+            updateCustomSpecialty();
+        }
+
+        function updateCustomSpecialty() {
+            const zEl = document.getElementById('sp-input-zh');
+            const enEl = document.getElementById('sp-input-en');
+            if (zEl) customSpecialtyZh = zEl.value;
+            if (enEl) customSpecialtyEn = enEl.value;
+
+            const opts = {
+                color: activeStickerColor,
+                customIconKey: customSpecialtyIconKey || 'dango',
+                customZh: customSpecialtyZh.trim() || '當地特色',
+                customEn: customSpecialtyEn.trim() || 'LOCAL FEATURE'
+            };
+
+            const singlePreview = document.getElementById('custom-single-live-preview');
+            if (singlePreview) {
+                singlePreview.innerHTML = STICKER_DEFINITIONS['sp-custom-single'].render(opts);
+            }
+
+            const badgePreview = document.getElementById('custom-specialty-live-preview');
+            if (badgePreview) {
+                badgePreview.innerHTML = STICKER_DEFINITIONS['sp-custom-badge'].render(opts);
+            }
         }
 
         function buildStickerPayload(itemId, x, y) {
-            return { uid: 'stk-' + Date.now() + '-' + Math.floor(Math.random() * 1000), itemId, x, y, rotate: 0, scale: 1, color: activeStickerColor, customText: customHandwritingText.trim() || 'Wanderlust.', customIconKey: customSpecialtyIconKey || 'dango', customZh: customSpecialtyZh.trim() || '當地特色', customEn: customSpecialtyEn.trim() || 'LOCAL FEATURE' };
+            return {
+                uid: 'stk-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                itemId,
+                x,
+                y,
+                rotate: 0,
+                scale: 1,
+                color: activeStickerColor,
+                customText: customHandwritingText.trim() || 'Wanderlust.',
+                customIconKey: customSpecialtyIconKey || 'dango',
+                customZh: customSpecialtyZh.trim() || '當地特色',
+                customEn: customSpecialtyEn.trim() || 'LOCAL FEATURE'
+            };
         }
-        function handleStickerBookDragStart(event, itemId) { event.dataTransfer.setData('text/plain', itemId); }
-        function handleSheetDragOver(event) { event.preventDefault(); }
-        function handleSheetDragLeave() {}
+
+        function handleStickerBookDragStart(event, itemId) {
+            event.dataTransfer.setData('text/plain', itemId);
+            event.dataTransfer.effectAllowed = 'copy';
+        }
+
+        function handleSheetDragOver(event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'copy';
+            document.getElementById('journal-content-sheet').classList.add('border-[#9A4141]', 'bg-[#FFF9F2]');
+        }
+
+        function handleSheetDragLeave(event) {
+            document.getElementById('journal-content-sheet').classList.remove('border-[#9A4141]', 'bg-[#FFF9F2]');
+        }
+
         function handleSheetDrop(event) {
             event.preventDefault();
+            const sheet = document.getElementById('journal-content-sheet');
+            sheet.classList.remove('border-[#9A4141]', 'bg-[#FFF9F2]');
+
             const itemId = event.dataTransfer.getData('text/plain');
             if (!itemId || !STICKER_DEFINITIONS[itemId]) return;
-            const sheet = document.getElementById('journal-content-sheet');
+
             const rect = sheet.getBoundingClientRect();
             const relX = ((event.clientX - rect.left) / rect.width) * 100;
             const relY = (((event.clientY - rect.top) + sheet.scrollTop) / Math.max(rect.height, sheet.scrollHeight)) * 100;
-            const newDeco = buildStickerPayload(itemId, Math.max(2, Math.min(82, relX)), Math.max(2, Math.min(88, relY)));
+
+            const newDeco = buildStickerPayload(
+                itemId,
+                Math.max(2, Math.min(82, Math.round(relX * 10) / 10)),
+                Math.max(2, Math.min(88, Math.round(relY * 10) / 10))
+            );
+
             placedDecorations.push(newDeco);
             selectedStickerUid = newDeco.uid;
             renderPlacedStickers();
         }
+
         function addStickerToSheetCenter(itemId) {
             if (!STICKER_DEFINITIONS[itemId]) return;
-            const newDeco = buildStickerPayload(itemId, 42 + (placedDecorations.length % 4) * 6, 14 + (placedDecorations.length % 5) * 9);
+            const newDeco = buildStickerPayload(
+                itemId,
+                42 + (placedDecorations.length % 4) * 6,
+                14 + (placedDecorations.length % 5) * 9
+            );
             placedDecorations.push(newDeco);
             selectedStickerUid = newDeco.uid;
             renderPlacedStickers();
         }
+
         function renderPlacedStickers() {
             const layer = document.getElementById('placed-stickers-layer');
             const toolbar = document.getElementById('selected-sticker-toolbar');
+
             if (selectedStickerUid && placedDecorations.some(d => d.uid === selectedStickerUid)) {
-                toolbar.classList.remove('hidden'); toolbar.classList.add('flex');
+                toolbar.classList.remove('hidden');
+                toolbar.classList.add('flex');
             } else {
-                toolbar.classList.add('hidden'); toolbar.classList.remove('flex');
+                toolbar.classList.add('hidden');
+                toolbar.classList.remove('flex');
             }
+
             layer.innerHTML = placedDecorations.map(deco => {
                 const def = STICKER_DEFINITIONS[deco.itemId];
                 if (!def) return '';
-                return `<div onmousedown="startDraggingPlacedSticker(event, '${deco.uid}')" ontouchstart="startDraggingPlacedSticker(event, '${deco.uid}')" onclick="event.stopPropagation(); selectPlacedSticker('${deco.uid}')"
-                    style="left: ${deco.x}%; top: ${deco.y}%; transform: rotate(${deco.rotate || 0}deg) scale(${deco.scale || 1}); pointer-events: auto;"
-                    class="placed-sticker-item ${deco.uid === selectedStickerUid ? 'is-selected' : ''}">${def.render(deco)}</div>`;
+                const isSelected = deco.uid === selectedStickerUid;
+                return `
+                    <div onmousedown="startDraggingPlacedSticker(event, '${deco.uid}')"
+                         ontouchstart="startDraggingPlacedSticker(event, '${deco.uid}')"
+                         onclick="event.stopPropagation(); selectPlacedSticker('${deco.uid}')"
+                         style="left: ${deco.x}%; top: ${deco.y}%; transform: rotate(${deco.rotate || 0}deg) scale(${deco.scale || 1}); pointer-events: auto;"
+                         class="placed-sticker-item ${isSelected ? 'is-selected' : ''}">
+                        ${def.render(deco)}
+                    </div>
+                `;
             }).join('');
         }
-        function selectPlacedSticker(uid) { selectedStickerUid = uid; renderPlacedStickers(); }
-        function deselectStickerIfCanvasClicked(event) { if (!event.target.closest('.placed-sticker-item')) { selectedStickerUid = null; renderPlacedStickers(); } }
+
+        function selectPlacedSticker(uid) {
+            selectedStickerUid = uid;
+            renderPlacedStickers();
+        }
+
+        function deselectStickerIfCanvasClicked(event) {
+            if (!event.target.closest('.placed-sticker-item')) {
+                selectedStickerUid = null;
+                renderPlacedStickers();
+            }
+        }
+
+        // 同時支援滑鼠與手機手指觸控拖曳貼紙
         function startDraggingPlacedSticker(event, uid) {
-            event.stopPropagation(); selectedStickerUid = uid; renderPlacedStickers();
+            event.stopPropagation();
+            selectedStickerUid = uid;
+            renderPlacedStickers();
+
             const sheet = document.getElementById('journal-content-sheet');
             const deco = placedDecorations.find(d => d.uid === uid);
             if (!sheet || !deco) return;
+
             const isTouch = event.type === 'touchstart';
             const startPoint = isTouch ? event.touches[0] : event;
-            const startX = startPoint.clientX, startY = startPoint.clientY, startPX = deco.x, startPY = deco.y;
-            const rect = sheet.getBoundingClientRect(), totalH = Math.max(rect.height, sheet.scrollHeight);
-            const onMove = (e) => {
-                const pt = e.type === 'touchmove' ? e.touches[0] : e;
-                deco.x = Math.max(0, Math.min(88, startPX + ((pt.clientX - startX) / rect.width) * 100));
-                deco.y = Math.max(0, Math.min(92, startPY + ((pt.clientY - startY) / totalH) * 100));
+            const startX = startPoint.clientX;
+            const startY = startPoint.clientY;
+            const startPercentX = deco.x;
+            const startPercentY = deco.y;
+            const rect = sheet.getBoundingClientRect();
+            const totalHeight = Math.max(rect.height, sheet.scrollHeight);
+
+            const onPointerMove = (moveEvent) => {
+                if (moveEvent.cancelable) moveEvent.preventDefault();
+                const pt = moveEvent.type === 'touchmove' ? moveEvent.touches[0] : moveEvent;
+                const deltaXPercent = ((pt.clientX - startX) / rect.width) * 100;
+                const deltaYPercent = ((pt.clientY - startY) / totalHeight) * 100;
+                deco.x = Math.max(0, Math.min(88, Math.round((startPercentX + deltaXPercent) * 10) / 10));
+                deco.y = Math.max(0, Math.min(92, Math.round((startPercentY + deltaYPercent) * 10) / 10));
+
                 const el = document.querySelector('.placed-sticker-item.is-selected');
-                if (el) { el.style.left = `${deco.x}%`; el.style.top = `${deco.y}%`; }
+                if (el) {
+                    el.style.left = `${deco.x}%`;
+                    el.style.top = `${deco.y}%`;
+                }
             };
-            const onUp = () => {
-                document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
-                document.removeEventListener('touchmove', onMove); document.removeEventListener('touchend', onUp);
+
+            const onPointerUp = () => {
+                document.removeEventListener('mousemove', onPointerMove);
+                document.removeEventListener('mouseup', onPointerUp);
+                document.removeEventListener('touchmove', onPointerMove);
+                document.removeEventListener('touchend', onPointerUp);
+                renderPlacedStickers();
             };
-            if (isTouch) { document.addEventListener('touchmove', onMove); document.addEventListener('touchend', onUp); }
-            else { document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp); }
+
+            if (isTouch) {
+                document.addEventListener('touchmove', onPointerMove, { passive: false });
+                document.addEventListener('touchend', onPointerUp);
+            } else {
+                document.addEventListener('mousemove', onPointerMove);
+                document.addEventListener('mouseup', onPointerUp);
+            }
         }
-        function recolorSelectedSticker(c) { const d = placedDecorations.find(x => x.uid === selectedStickerUid); if (d) { d.color = c; renderPlacedStickers(); } }
-        function adjustSelectedSticker(p, delta) {
-            const d = placedDecorations.find(x => x.uid === selectedStickerUid);
-            if (!d) return;
-            if (p === 'rotate') d.rotate = (d.rotate || 0) + delta;
-            if (p === 'scale') d.scale = Math.max(0.5, Math.min(2.0, (d.scale || 1) + delta));
+
+        function recolorSelectedSticker(colorHex) {
+            const deco = placedDecorations.find(d => d.uid === selectedStickerUid);
+            if (!deco) return;
+            deco.color = colorHex;
             renderPlacedStickers();
         }
-        function deleteSelectedSticker() { placedDecorations = placedDecorations.filter(d => d.uid !== selectedStickerUid); selectedStickerUid = null; renderPlacedStickers(); }
-        function clearAllPlacedStickers() { placedDecorations = []; selectedStickerUid = null; renderPlacedStickers(); }
 
-        function addStoryTextBlock() { storyBlocks.push({ type: 'text', text: '' }); renderStoryBlocks(); }
+        function adjustSelectedSticker(prop, delta) {
+            const deco = placedDecorations.find(d => d.uid === selectedStickerUid);
+            if (!deco) return;
+            if (prop === 'rotate') {
+                deco.rotate = (deco.rotate || 0) + delta;
+            } else if (prop === 'scale') {
+                deco.scale = Math.max(0.5, Math.min(2.0, Math.round(((deco.scale || 1) + delta) * 100) / 100));
+            }
+            renderPlacedStickers();
+        }
+
+        function deleteSelectedSticker() {
+            if (!selectedStickerUid) return;
+            placedDecorations = placedDecorations.filter(d => d.uid !== selectedStickerUid);
+            selectedStickerUid = null;
+            renderPlacedStickers();
+        }
+
+        function clearAllPlacedStickers() {
+            if (placedDecorations.length === 0) return;
+            placedDecorations = [];
+            selectedStickerUid = null;
+            renderPlacedStickers();
+        }
+
+        // ==========================================
+        // 右頁：圖文混排段落與照片區塊編輯
+        // ==========================================
+        function addStoryTextBlock() {
+            storyBlocks.push({ type: 'text', text: '' });
+            renderStoryBlocks();
+        }
+
         function handleAddStoryPhotoBlock(event) {
             const file = event.target.files[0];
             if (!file) return;
-            compressImageFile(file, 750, (dataUrl) => { storyBlocks.push({ type: 'image', url: dataUrl, caption: '' }); renderStoryBlocks(); });
+            compressImageFile(file, 750, (dataUrl) => {
+                storyBlocks.push({
+                    type: 'image',
+                    url: dataUrl,
+                    caption: ''
+                });
+                renderStoryBlocks();
+            });
             event.target.value = '';
         }
-        function updateTextBlockValue(i, v) { if (storyBlocks[i]) storyBlocks[i].text = v; }
-        function updateImageCaptionValue(i, v) { if (storyBlocks[i]) storyBlocks[i].caption = v; }
-        function moveStoryBlock(i, dir) {
-            const t = i + dir; if (t < 0 || t >= storyBlocks.length) return;
-            [storyBlocks[i], storyBlocks[t]] = [storyBlocks[t], storyBlocks[i]]; renderStoryBlocks();
+
+        function updateTextBlockValue(index, value) {
+            if (storyBlocks[index]) storyBlocks[index].text = value;
         }
-        function removeStoryBlock(i) {
-            if (storyBlocks.length === 1 && storyBlocks[0].type === 'text') { storyBlocks[0].text = ''; renderStoryBlocks(); return; }
-            storyBlocks.splice(i, 1); renderStoryBlocks();
+
+        function updateImageCaptionValue(index, value) {
+            if (storyBlocks[index]) storyBlocks[index].caption = value;
         }
+
+        function moveStoryBlock(index, direction) {
+            const targetIdx = index + direction;
+            if (targetIdx < 0 || targetIdx >= storyBlocks.length) return;
+            const temp = storyBlocks[index];
+            storyBlocks[index] = storyBlocks[targetIdx];
+            storyBlocks[targetIdx] = temp;
+            renderStoryBlocks();
+        }
+
+        function removeStoryBlock(index) {
+            if (storyBlocks.length === 1 && storyBlocks[0].type === 'text') {
+                storyBlocks[0].text = '';
+                renderStoryBlocks();
+                return;
+            }
+            storyBlocks.splice(index, 1);
+            renderStoryBlocks();
+        }
+
         function renderStoryBlocks() {
-            document.getElementById('story-blocks-container').innerHTML = storyBlocks.map((block, idx) => {
-                const ctrl = `<div class="flex items-center gap-1 text-[11px] font-mono text-stone-400">
-                    <button type="button" onclick="moveStoryBlock(${idx}, -1)" class="px-1.5 cursor-pointer"><i class="fa-solid fa-arrow-up"></i></button>
-                    <button type="button" onclick="moveStoryBlock(${idx}, 1)" class="px-1.5 cursor-pointer"><i class="fa-solid fa-arrow-down"></i></button>
-                    <button type="button" onclick="removeStoryBlock(${idx})" class="px-1.5 hover:text-[#9A4141] cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-                </div>`;
+            const container = document.getElementById('story-blocks-container');
+            container.innerHTML = storyBlocks.map((block, idx) => {
+                const controls = `
+                    <div class="flex items-center gap-1 text-[11px] font-mono text-stone-400">
+                        <button type="button" onclick="moveStoryBlock(${idx}, -1)" class="px-1.5 py-0.5 hover:text-stone-700 cursor-pointer" title="上移"><i class="fa-solid fa-arrow-up"></i></button>
+                        <button type="button" onclick="moveStoryBlock(${idx}, 1)" class="px-1.5 py-0.5 hover:text-stone-700 cursor-pointer" title="下移"><i class="fa-solid fa-arrow-down"></i></button>
+                        <button type="button" onclick="removeStoryBlock(${idx})" class="px-1.5 py-0.5 hover:text-[#9A4141] cursor-pointer" title="移除區塊"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                `;
+
                 if (block.type === 'image') {
-                    return `<div class="bg-white border border-stone-300 p-2.5 space-y-2"><div class="flex justify-between"><span>插圖 #${idx + 1}</span>${ctrl}</div><img src="${block.url}" class="w-full h-44 object-cover"><input type="text" value="${escapeHTML(block.caption || '')}" oninput="updateImageCaptionValue(${idx}, this.value)" placeholder="照片註解..." class="w-full px-2 py-1 bg-[#FAF6EE] border-b border-stone-300 text-xs"></div>`;
+                    return `
+                        <div class="bg-white border border-stone-300 p-2.5 shadow-xs space-y-2">
+                            <div class="flex items-center justify-between border-b border-dashed border-stone-200 pb-1">
+                                <span class="text-[11px] font-mono font-bold text-[#436B75]"><i class="fa-solid fa-camera mr-1"></i>拍立得插圖 #${idx + 1}</span>
+                                ${controls}
+                            </div>
+                            <div class="h-44 bg-stone-100 overflow-hidden">
+                                <img src="${block.url}" alt="Story Photo" class="w-full h-full object-cover">
+                            </div>
+                            <input type="text" value="${escapeHTML(block.caption || '')}"
+                                oninput="updateImageCaptionValue(${idx}, this.value)"
+                                placeholder="寫一句這張照片的小註解..."
+                                class="w-full px-2.5 py-1 bg-[#FAF6EE] border-b border-stone-300 text-xs font-serif text-stone-700 focus:outline-none focus:border-[#9A4141]">
+                        </div>
+                    `;
                 }
-                return `<div class="bg-white/80 border border-stone-200 p-2.5 space-y-1.5"><div class="flex justify-between"><span>文字 #${idx + 1}</span>${ctrl}</div><textarea rows="5" oninput="updateTextBlockValue(${idx}, this.value)" placeholder="寫下這段旅程的故事..." class="lined-paper w-full px-2 py-1 bg-transparent text-sm focus:outline-none resize-none">${block.text || ''}</textarea></div>`;
+
+                return `
+                    <div class="bg-white/80 border border-stone-200 p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between border-b border-dashed border-stone-200 pb-1">
+                            <span class="text-[11px] font-mono font-bold text-stone-500"><i class="fa-solid fa-pen-fancy mr-1 text-[#9A4141]"></i>文字段落 #${idx + 1}</span>
+                            ${controls}
+                        </div>
+                        <textarea rows="5" oninput="updateTextBlockValue(${idx}, this.value)"
+                            placeholder="寫下這段旅程的故事、美食感受或心情隨筆..."
+                            class="lined-paper w-full px-2 py-1 bg-transparent text-sm text-stone-800 focus:outline-none resize-none">${block.text || ''}</textarea>
+                    </div>
+                `;
             }).join('');
         }
 
-        // ✅ 已整合：儲存至 Firebase Firestore + 自動上傳封面至 Cloudinary
-        async function saveJournalEntry(event) {
+        // ==========================================
+        // 儲存並裝訂手札
+        // ==========================================
+        function saveJournalEntry(event) {
             event.preventDefault();
             const currentUser = localStorage.getItem('currentUser');
             if (!currentUser) return;
@@ -1391,87 +2214,92 @@
             const destination = document.getElementById('editor-destination').value.trim();
             const startDate = document.getElementById('editor-start-date').value;
             const endDate = document.getElementById('editor-end-date').value;
-            const cleanedBlocks = storyBlocks.filter(b => (b.type === 'text' && b.text.trim() !== '') || b.type === 'image');
-            const plainSummary = cleanedBlocks.filter(b => b.type === 'text').map(b => b.text.trim()).join('\n\n');
+
+            const cleanedBlocks = storyBlocks.filter(b =>
+                (b.type === 'text' && b.text.trim() !== '') || b.type === 'image'
+            );
+            const plainSummary = cleanedBlocks
+                .filter(b => b.type === 'text')
+                .map(b => b.text.trim())
+                .join('\n\n');
 
             if (!plainSummary && cleanedBlocks.length === 0) {
                 alert('請至少輸入一段文字或插入一張照片再裝訂手札喔！');
                 return;
             }
 
-            const isPublic = document.querySelector('input[name="journal-visibility"]:checked').value === 'public';
+            const visibility = document.querySelector('input[name="journal-visibility"]:checked').value;
+            const isPublic = visibility === 'public';
             const finalTags = currentTags.length > 0 ? [...currentTags] : [`#${country}旅行`];
+            const allJournals = getAllJournals();
 
-            let finalCoverUrl = currentCoverDataUrl;
-            const coverInput = document.getElementById('editor-photo-file');
-            if (coverInput && coverInput.files[0] && typeof window.__cloudUploadImage === 'function') {
-                try {
-                    finalCoverUrl = await window.__cloudUploadImage(coverInput.files[0]);
-                } catch (err) {
-                    console.error('Cloudinary 上傳失敗，改用本地預覽圖:', err);
+            if (editingJournalId) {
+                const idx = allJournals.findIndex(j => j.id === editingJournalId);
+                if (idx !== -1) {
+                    allJournals[idx] = {
+                        ...allJournals[idx],
+                        title,
+                        country,
+                        destination,
+                        startDate,
+                        endDate,
+                        travelDate: startDate,
+                        coverImg: currentCoverDataUrl,
+                        blocks: cleanedBlocks,
+                        placedDecorations: JSON.parse(JSON.stringify(placedDecorations)),
+                        content: plainSummary || '（圖文相簿手札）',
+                        tags: finalTags,
+                        isPublic
+                    };
                 }
+            } else {
+                allJournals.unshift({
+                    id: 'journal-' + Date.now(),
+                    authorName: currentUser,
+                    tripId: selectedTripMeta.id,
+                    tripType: selectedTripMeta.tripType,
+                    tripTitle: selectedTripMeta.title,
+                    defaultTripCover: selectedTripMeta.defaultCover,
+                    title,
+                    country,
+                    destination,
+                    startDate,
+                    endDate,
+                    travelDate: startDate,
+                    coverImg: currentCoverDataUrl,
+                    blocks: cleanedBlocks,
+                    placedDecorations: JSON.parse(JSON.stringify(placedDecorations)),
+                    content: plainSummary || '（圖文相簿手札）',
+                    tags: finalTags,
+                    isPublic,
+                    likes: 0,
+                    comments: []
+                });
             }
 
-            const payload = {
-                authorName: currentUser,
-                tripId: selectedTripMeta.id,
-                tripType: selectedTripMeta.tripType,
-                tripTitle: selectedTripMeta.title,
-                defaultTripCover: selectedTripMeta.defaultCover,
-                title, country, destination, startDate, endDate, travelDate: startDate,
-                coverImg: finalCoverUrl, coverUrl: finalCoverUrl,
-                blocks: cleanedBlocks,
-                placedDecorations: JSON.parse(JSON.stringify(placedDecorations)),
-                content: plainSummary || '（圖文相簿手札）',
-                tags: finalTags, isPublic, likes: 0, comments: []
-            };
-
-            if (typeof window.__cloudAddJournal === 'function') {
-                try {
-                    await window.__cloudAddJournal(payload);
-                } catch (err) {
-                    console.error('Firestore 寫入失敗:', err);
-                    alert('雲端儲存失敗，請確認已登入或檢查 Console 訊息。');
-                    return;
-                }
-            }
-
+            saveAllJournals(allJournals);
             closeEditorModal();
             renderMyJournalsPage();
-            alert(isPublic ? '手札已裝訂完成並公開同步至 Firebase 雲端！' : '手札已儲存至你的私人書房（雲端同步）！');
+
+            if (isPublic) {
+                alert('手札已裝訂完成並公開刊登至「旅人手札」專區！');
+            } else {
+                alert('手札已儲存至你的私人書房（僅自己可見）！');
+            }
         }
 
-        // ✅ 已整合：切換「公開 / 私人」時即時同步至 Firebase Firestore
-        async function toggleJournalVisibility(journalId) {
+        function toggleJournalVisibility(journalId) {
             const allJournals = getAllJournals();
             const idx = allJournals.findIndex(j => j.id === journalId);
             if (idx === -1) return;
 
-            const newVisibility = !(allJournals[idx].isPublic !== false);
-            allJournals[idx].isPublic = newVisibility;
+            allJournals[idx].isPublic = !allJournals[idx].isPublic;
             saveAllJournals(allJournals);
             renderMyJournalsPage();
-
-            if (typeof window.__cloudUpdateVisibility === 'function') {
-                try {
-                    await window.__cloudUpdateVisibility(journalId, newVisibility);
-                } catch (err) {
-                    console.error('雲端切換公開／私人狀態失敗:', err);
-                    alert('雲端同步狀態失敗，請確認網路連線或稍後再試。');
-                }
-            }
         }
 
-        // ✅ 已整合：同時從 Firebase Firestore 刪除
-        async function deleteJournal(journalId) {
+        function deleteJournal(journalId) {
             if (!confirm('確定要刪除這本旅行日誌嗎？刪除後將無法復原。')) return;
-            if (typeof window.__cloudDeleteJournal === 'function') {
-                try {
-                    await window.__cloudDeleteJournal(journalId);
-                } catch (err) {
-                    console.error('雲端刪除失敗:', err);
-                }
-            }
             const updated = getAllJournals().filter(j => j.id !== journalId);
             saveAllJournals(updated);
             renderMyJournalsPage();
